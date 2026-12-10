@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Making video retrieval 4× faster without changing the answers</title>
+<meta name="description" content="Video embedding models turn hours of footage into vectors you can search. The cost is compute: encoding 916 videos with nvidia/omni-embed-nemotron-3b takes 98 minutes on a single NVIDIA L40S using...">
+<meta property="og:title" content="Making video retrieval 4× faster without changing the answers">
+<meta property="og:description" content="Video embedding models turn hours of footage into vectors you can search. The cost is compute: encoding 916 videos with nvidia/omni-embed-nemotron-3b takes 98 minutes on a single NVIDIA L40S using...">
+<link rel="icon" href="data:,">
+<link rel="preload" href="assets/fonts/eb-garamond/eb-garamond-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="v-b">
+<header class="site">
+  <a class="mark" href="./">omni-embed-nemotron-efficient-inference</a>
+  <a href="https://github.com/AnshuBhadiyadra/omni-embed-nemotron-efficient-inference">GitHub repository</a>
+</header>
+<main class="grid">
+  <header class="head">
+    <p class="kicker">December 2026</p>
+    <h1 class="title">Making video retrieval 4× faster without changing the answers</h1>
+    <dl class="meta">
+      <div><dt>Published</dt><dd>10 December 2026</dd></div>
+      <div><dt>Code</dt><dd><a href="https://github.com/AnshuBhadiyadra/omni-embed-nemotron-efficient-inference">GitHub repository</a></dd></div>
+      <div><dt>Slides</dt><dd><a href="slides/evaluation-1.pdf">Evaluation 1</a> · <a href="slides/evaluation-2.pdf">Evaluation 2</a> · <a href="slides/final-evaluation.pdf">Final</a></dd></div>
+      <div><dt>Course</dt><dd>Programming AI Accelerators, IIIT Hyderabad</dd></div>
+    </dl>
+  </header>
+  <nav class="toc" aria-label="Contents">
+<ol>
+<li><a href="#the-model-and-the-setup"><span class="n">1</span><span class="leader"></span><span class="t">The model and the setup</span></a></li>
+<li><a href="#results"><span class="n">2</span><span class="leader"></span><span class="t">Results</span></a></li>
+<li><a href="#where-the-time-went"><span class="n">3</span><span class="leader"></span><span class="t">Where the time went</span></a></li>
+<li><a href="#what-we-tried-that-did-not-help"><span class="n">4</span><span class="leader"></span><span class="t">What we tried that did not help</span></a></li>
+<li><a href="#going-further-fewer-video-tokens"><span class="n">5</span><span class="leader"></span><span class="t">Going further: fewer video tokens</span></a></li>
+<li><a href="#reproduce-it"><span class="n">6</span><span class="leader"></span><span class="t">Reproduce it</span></a></li>
+<li><a href="#slides"><span class="n">7</span><span class="leader"></span><span class="t">Slides</span></a></li>
+<li><a href="#limits"><span class="n">8</span><span class="leader"></span><span class="t">Limits</span></a></li>
+</ol>
+  </nav>
+  <article class="post">
+<p class="lede">Video embedding models turn hours of footage into vectors you can search. The cost is compute: encoding 916 videos with <a href="https://huggingface.co/nvidia/omni-embed-nemotron-3b"><code>nvidia/omni-embed-nemotron-3b</code></a> takes 98 minutes on a single NVIDIA L40S using the model card recipe. We rearranged how the same math runs (overlapping CPU decode with GPU work, moving preprocessing to the GPU, fusing kernels, packing projections) and brought that down to 24 minutes. The embeddings are the same: per-video cosine similarity to the card recipe&rsquo;s embeddings averages 0.9998, with a minimum of 0.9987. Retrieval quality, measured by NDCG@10 over 4567 text queries, does not change.</p>
+<p>The code, configs and every result file are in <a href="https://github.com/AnshuBhadiyadra/omni-embed-nemotron-efficient-inference">the repository</a>. This is independent work; NVIDIA was not involved.</p>
+<h2 id="the-model-and-the-setup">The model and the setup</h2>
+<p>omni-embed-nemotron-3b is an omni-modal embedding model. A vision transformer (ViT) encodes video frames into tokens; a 36-layer language model (LLM) turns those tokens into one embedding by mean pooling. Text queries go through the same LLM. Retrieval is cosine similarity between the query embedding and the video embeddings.</p>
+<p>We benchmarked on a 916-video subset of <a href="https://huggingface.co/datasets/HuggingFaceFV/finevideo">FineVideo</a> with 4567 text queries, video only, sampled at the model card&rsquo;s 2 frames per second: 12.4 million video tokens in total. The baseline is the model card recipe: Hugging Face Transformers with FlashAttention-2 and the card&rsquo;s settings. Each pipeline gets one warm-up pass and three timed passes over all videos; we report the median. Energy is total GPU energy from NVML over the timed passes.</p>
+<h2 id="results">Results</h2>
+<p>We built two pipelines. The <em>exact final</em> must reproduce the card recipe&rsquo;s embeddings within a gate we fixed before measuring: per-video cosine with a mean and 1st percentile of at least 0.999, and a minimum of at least 0.998. The <em>lossy final</em> changes the arithmetic itself and is judged on retrieval quality instead.</p>
+<div class="wide table-wrap"><table>
+<thead>
+<tr>
+<th>Pipeline</th>
+<th>Videos/s</th>
+<th>Speedup</th>
+<th>Peak GPU memory</th>
+<th>Energy per video</th>
+<th>NDCG@10</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model card recipe</td>
+<td>0.156</td>
+<td>1.00×</td>
+<td>27.3 GiB</td>
+<td>1192 J</td>
+<td>0.5740</td>
+</tr>
+<tr>
+<td>Exact final</td>
+<td>0.625</td>
+<td>4.01×</td>
+<td>11.5 GiB</td>
+<td>530 J</td>
+<td>0.5750</td>
+</tr>
+<tr>
+<td>Lossy final</td>
+<td>0.766</td>
+<td>4.92×</td>
+<td>13.9 GiB</td>
+<td>426 J</td>
+<td>0.5750</td>
+</tr>
+</tbody>
+</table></div>
+<p>A full pass over the 916 videos takes 5881 s with the card recipe, 1465 s with the exact final and 1195 s with the lossy final. The card recipe&rsquo;s pass time varied by 186 s between runs (3.2%). The exact final uses 0.45× the energy per video; the lossy final uses 0.36×. Raw numbers: <a href="https://github.com/AnshuBhadiyadra/omni-embed-nemotron-efficient-inference/blob/main/results/20261127-074614-baseline-single_gpu_baseline-c5a2254/metrics.json">card recipe</a>, <a href="https://github.com/AnshuBhadiyadra/omni-embed-nemotron-efficient-inference/blob/main/results/20261127-141006-fast-single_gpu_baseline-c5a2254/metrics.json">exact final</a>, <a href="https://github.com/AnshuBhadiyadra/omni-embed-nemotron-efficient-inference/blob/main/results/20261127-155003-fast-single_gpu_baseline-c5a2254/metrics.json">lossy final</a>.</p>
+<figure class="wide" id="figure-1">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 344" role="img" aria-label="Videos per second: card recipe, exact final, lossy final">
+<rect width="720" height="344" style="fill:var(--fig-paper, #F3EEE3)"/>
+<text x="24.0" y="34.0" font-size="21" font-family="'EB Garamond', Georgia, serif" font-weight="500" text-anchor="start" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">Throughput</text>
+<text x="24.0" y="58.0" font-size="15" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">Videos encoded per second on one NVIDIA L40S, 916 FineVideo videos, median of 3 passes</text>
+<path d="M110.0,300.0 V266.0 Q110.0,263.0 113.0,263.0 H227.0 Q230.0,263.0 230.0,266.0 V300.0 Z" style="fill:var(--fig-greige, #D9D0BF)"><title>Model card recipe: 0.156 videos/s, 1.00×</title></path>
+<text x="170.0" y="237.0" font-size="22" font-family="'EB Garamond', Georgia, serif" font-weight="500" text-anchor="middle" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">1.00×</text>
+<text x="170.0" y="255.0" font-size="14" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="middle" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">0.156 videos/s</text>
+<text x="170.0" y="324.0" font-size="16" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="middle" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">Model card recipe</text>
+<path d="M300.0,300.0 V154.5 Q300.0,151.5 303.0,151.5 H417.0 Q420.0,151.5 420.0,154.5 V300.0 Z" style="fill:var(--fig-accent, #8A3B2B)"><title>Exact final: 0.625 videos/s, 4.01×</title></path>
+<text x="360.0" y="125.5" font-size="22" font-family="'EB Garamond', Georgia, serif" font-weight="500" text-anchor="middle" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">4.01×</text>
+<text x="360.0" y="143.5" font-size="14" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="middle" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">0.625 videos/s</text>
+<text x="360.0" y="324.0" font-size="16" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="middle" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">Exact final</text>
+<path d="M490.0,300.0 V121.0 Q490.0,118.0 493.0,118.0 H607.0 Q610.0,118.0 610.0,121.0 V300.0 Z" style="fill:var(--fig-greige-dk, #B9AC96)"><title>Lossy final: 0.766 videos/s, 4.92×</title></path>
+<text x="550.0" y="92.0" font-size="22" font-family="'EB Garamond', Georgia, serif" font-weight="500" text-anchor="middle" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">4.92×</text>
+<text x="550.0" y="110.0" font-size="14" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="middle" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">0.766 videos/s</text>
+<text x="550.0" y="324.0" font-size="16" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="middle" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">Lossy final</text>
+<line x1="90.0" y1="300.0" x2="630.0" y2="300.0" style="stroke:var(--fig-ink, #2F2721);stroke-width:1.5"/>
+</svg>
+<figcaption><span class="fig-label">Figure 1</span>Videos per second for the three pipelines on the full 916-video set, with each pipeline&rsquo;s speedup over the model card recipe.</figcaption>
+</figure>
+<p>The exact final passes the gate: cosine mean 0.9998, 1st percentile 0.9991, minimum 0.9987. Its NDCG@10 is +0.0010 above the card recipe, with a 95% paired-bootstrap interval of [+0.0001, +0.0018] (50,000 resamples of videos with their queries). By our pre-registered rule that counts as &ldquo;beats&rdquo;, but the gain is too small to matter. The honest reading is that it gives the same answers. The lossy final&rsquo;s cosine is 0.9980 on average and 0.9924 at worst, so it fails the exact gate by design; its NDCG@10 change is +0.0010 [−0.0007, +0.0027], which meets our &ldquo;no worse&rdquo; rule. The bootstrap outputs are in <a href="https://github.com/AnshuBhadiyadra/omni-embed-nemotron-efficient-inference/tree/main/results/_diag"><code>results/_diag</code></a>.</p>
+<figure class="wide" id="figure-2">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 204" role="img" aria-label="Change in NDCG@10 with 95 percent intervals">
+<rect width="720" height="204" style="fill:var(--fig-paper, #F3EEE3)"/>
+<text x="24.0" y="34.0" font-size="21" font-family="'EB Garamond', Georgia, serif" font-weight="500" text-anchor="start" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">Retrieval quality</text>
+<text x="24.0" y="58.0" font-size="15" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">Change in NDCG@10 against the model card recipe, with 95% intervals</text>
+<line x1="170.0" y1="94.0" x2="170.0" y2="172.0" style="stroke:var(--fig-rule, #E3DAC9);stroke-width:1"/>
+<text x="170.0" y="190.0" font-size="13" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="middle" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">−0.004</text>
+<line x1="245.0" y1="94.0" x2="245.0" y2="172.0" style="stroke:var(--fig-rule, #E3DAC9);stroke-width:1"/>
+<text x="245.0" y="190.0" font-size="13" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="middle" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">−0.002</text>
+<line x1="395.0" y1="94.0" x2="395.0" y2="172.0" style="stroke:var(--fig-rule, #E3DAC9);stroke-width:1"/>
+<text x="395.0" y="190.0" font-size="13" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="middle" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">+0.002</text>
+<line x1="470.0" y1="94.0" x2="470.0" y2="172.0" style="stroke:var(--fig-rule, #E3DAC9);stroke-width:1"/>
+<text x="470.0" y="190.0" font-size="13" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="middle" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">+0.004</text>
+<line x1="320.0" y1="90.0" x2="320.0" y2="172.0" style="stroke:var(--fig-ink, #2F2721);stroke-width:1.5"/>
+<text x="320.0" y="84.0" font-size="13.5" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="middle" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">card recipe, 0.5740</text>
+<text x="24.0" y="117.0" font-size="16" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">Exact final</text>
+<line x1="324.3" x2="387.5" y1="112.0" y2="112.0" style="stroke:var(--fig-accent, #8A3B2B);stroke-width:1.5;stroke-linecap:round;opacity:.55"><title>Exact final: +0.0010 [+0.0001, +0.0018]</title></line>
+<circle cx="355.6" cy="112.0" r="4.5" style="fill:var(--fig-accent, #8A3B2B);stroke:var(--fig-accent, #8A3B2B);stroke-width:1.5"><title>Exact final: +0.0010 [+0.0001, +0.0018]</title></circle>
+<text x="494.0" y="117.0" font-size="16" font-family="'EB Garamond', Georgia, serif" font-weight="500" text-anchor="start" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">+0.0010</text>
+<text x="570.0" y="117.0" font-size="14" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">+0.0001 to +0.0018</text>
+<text x="24.0" y="155.0" font-size="16" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">Lossy final</text>
+<line x1="293.9" x2="419.6" y1="150.0" y2="150.0" style="stroke:var(--fig-soft, #6F6255);stroke-width:1.5;stroke-linecap:round;opacity:.55"><title>Lossy final: +0.0010 [−0.0007, +0.0027]</title></line>
+<circle cx="356.8" cy="150.0" r="4.5" style="fill:var(--fig-soft, #6F6255);stroke:var(--fig-soft, #6F6255);stroke-width:1.5"><title>Lossy final: +0.0010 [−0.0007, +0.0027]</title></circle>
+<text x="494.0" y="155.0" font-size="16" font-family="'EB Garamond', Georgia, serif" font-weight="500" text-anchor="start" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">+0.0010</text>
+<text x="570.0" y="155.0" font-size="14" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">−0.0007 to +0.0027</text>
+</svg>
+<figcaption><span class="fig-label">Figure 2</span>Change in NDCG@10 against the model card recipe for the exact and lossy finals, with 95% paired-bootstrap intervals.</figcaption>
+</figure>
+<h2 id="where-the-time-went">Where the time went</h2>
+<p>The largest speedup came from removing CPU decode from the GPU&rsquo;s critical path.</p>
+<p>We measured each stage in a separate pass over a 146-video dev set, with a CUDA synchronize around every stage.</p>
+<div class="wide table-wrap"><table>
+<thead>
+<tr>
+<th>Seconds per video</th>
+<th>Decode (CPU)</th>
+<th>Preprocess</th>
+<th>ViT</th>
+<th>LLM</th>
+<th>Transfer + pool</th>
+<th>Sum</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model card recipe</td>
+<td>4.38</td>
+<td>0.42</td>
+<td>1.21</td>
+<td>0.88</td>
+<td>0.05</td>
+<td>6.94</td>
+</tr>
+<tr>
+<td>Exact final</td>
+<td>off the critical path</td>
+<td>0.04 (GPU)</td>
+<td>0.63</td>
+<td>0.82</td>
+<td>0.08</td>
+<td>1.57</td>
+</tr>
+<tr>
+<td>Lossy final</td>
+<td>off the critical path</td>
+<td>0.04 (GPU)</td>
+<td>0.57</td>
+<td>0.60</td>
+<td>0.08</td>
+<td>1.28</td>
+</tr>
+</tbody>
+</table></div>
+<p>In the card recipe, CPU video decoding is 63% of the time per video. The GPU sits idle while the CPU extracts frames.</p>
+<figure class="wide" id="figure-3">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 336" role="img" aria-label="Seconds per video by stage for the three pipelines">
+<defs><pattern id="time-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--fig-paper, #F3EEE3)"/><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--fig-decode, #C59D3A);stroke-width:2"/></pattern></defs>
+<rect width="720" height="336" style="fill:var(--fig-paper, #F3EEE3)"/>
+<text x="24.0" y="34.0" font-size="21" font-family="'EB Garamond', Georgia, serif" font-weight="500" text-anchor="start" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">Where the time goes</text>
+<text x="24.0" y="58.0" font-size="15" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">Seconds per video by stage, 146 videos, one CUDA-synchronised pass per pipeline</text>
+<line x1="257.1" y1="102.0" x2="257.1" y2="306.0" style="stroke:var(--fig-rule, #E3DAC9);stroke-width:1"/>
+<text x="257.1" y="322.0" font-size="13" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="middle" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">1 s</text>
+<line x1="324.3" y1="102.0" x2="324.3" y2="306.0" style="stroke:var(--fig-rule, #E3DAC9);stroke-width:1"/>
+<text x="324.3" y="322.0" font-size="13" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="middle" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">2 s</text>
+<line x1="391.4" y1="102.0" x2="391.4" y2="306.0" style="stroke:var(--fig-rule, #E3DAC9);stroke-width:1"/>
+<text x="391.4" y="322.0" font-size="13" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="middle" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">3 s</text>
+<line x1="458.6" y1="102.0" x2="458.6" y2="306.0" style="stroke:var(--fig-rule, #E3DAC9);stroke-width:1"/>
+<text x="458.6" y="322.0" font-size="13" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="middle" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">4 s</text>
+<line x1="525.7" y1="102.0" x2="525.7" y2="306.0" style="stroke:var(--fig-rule, #E3DAC9);stroke-width:1"/>
+<text x="525.7" y="322.0" font-size="13" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="middle" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">5 s</text>
+<line x1="592.9" y1="102.0" x2="592.9" y2="306.0" style="stroke:var(--fig-rule, #E3DAC9);stroke-width:1"/>
+<text x="592.9" y="322.0" font-size="13" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="middle" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">6 s</text>
+<line x1="660.0" y1="102.0" x2="660.0" y2="306.0" style="stroke:var(--fig-rule, #E3DAC9);stroke-width:1"/>
+<text x="660.0" y="322.0" font-size="13" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="middle" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">7 s</text>
+<text x="24.0" y="138.0" font-size="16" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">Model card recipe</text>
+<path d="M190.0,118.0 H482.2 Q482.2,118.0 482.2,118.0 V148.0 Q482.2,148.0 482.2,148.0 H190.0 Z" style="fill:var(--fig-decode, #C59D3A)"><title>Model card recipe, Decode: 4.38 s per video</title></path>
+<text x="198.0" y="138.0" font-size="13.5" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">Decode 4.38 s</text>
+<path d="M484.2,118.0 H510.5 Q510.5,118.0 510.5,118.0 V148.0 Q510.5,148.0 510.5,148.0 H484.2 Z" style="fill:var(--fig-preproc, #857565)"><title>Model card recipe, Preprocess: 0.42 s per video</title></path>
+<line x1="498.3" y1="116.0" x2="498.3" y2="109.0" style="stroke:var(--fig-soft, #6F6255);stroke-width:0.75"/>
+<text x="498.3" y="105.0" font-size="13" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="middle" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">Preprocess</text>
+<path d="M512.5,118.0 H591.5 Q591.5,118.0 591.5,118.0 V148.0 Q591.5,148.0 591.5,148.0 H512.5 Z" style="fill:var(--fig-vit, #4C4E96)"><title>Model card recipe, ViT: 1.21 s per video</title></path>
+<text x="520.5" y="138.0" font-size="13.5" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-paper, #F3EEE3);font-feature-settings:'lnum','tnum';">ViT</text>
+<path d="M593.5,118.0 H650.7 Q650.7,118.0 650.7,118.0 V148.0 Q650.7,148.0 650.7,148.0 H593.5 Z" style="fill:var(--fig-llm, #8E90C4)"><title>Model card recipe, LLM: 0.88 s per video</title></path>
+<text x="601.5" y="138.0" font-size="13.5" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">LLM</text>
+<path d="M652.7,118.0 H653.0 Q656.0,118.0 656.0,121.0 V145.0 Q656.0,148.0 653.0,148.0 H652.7 Z" style="fill:var(--fig-xfer, #CFC4B0)"><title>Model card recipe, Transfer: 0.05 s per video</title></path>
+<text x="666.0" y="139.0" font-size="17" font-family="'EB Garamond', Georgia, serif" font-weight="500" text-anchor="start" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">6.94 s</text>
+<text x="24.0" y="202.0" font-size="16" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">Exact final</text>
+<path d="M190.0,182.0 H190.3 Q190.3,182.0 190.3,182.0 V212.0 Q190.3,212.0 190.3,212.0 H190.0 Z" style="fill:var(--fig-preproc, #857565)"><title>Exact final, Preprocess: 0.03 s per video</title></path>
+<path d="M192.3,182.0 H232.9 Q232.9,182.0 232.9,182.0 V212.0 Q232.9,212.0 232.9,212.0 H192.3 Z" style="fill:var(--fig-vit, #4C4E96)"><title>Exact final, ViT: 0.63 s per video</title></path>
+<text x="200.3" y="202.0" font-size="13.5" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-paper, #F3EEE3);font-feature-settings:'lnum','tnum';">ViT</text>
+<path d="M234.9,182.0 H288.0 Q288.0,182.0 288.0,182.0 V212.0 Q288.0,212.0 288.0,212.0 H234.9 Z" style="fill:var(--fig-llm, #8E90C4)"><title>Exact final, LLM: 0.82 s per video</title></path>
+<text x="242.9" y="202.0" font-size="13.5" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">LLM</text>
+<path d="M290.0,182.0 H292.4 Q295.4,182.0 295.4,185.0 V209.0 Q295.4,212.0 292.4,212.0 H290.0 Z" style="fill:var(--fig-xfer, #CFC4B0)"><title>Exact final, Transfer: 0.08 s per video</title></path>
+<text x="305.4" y="203.0" font-size="17" font-family="'EB Garamond', Georgia, serif" font-weight="500" text-anchor="start" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">1.57 s</text>
+<rect x="190.0" y="216.0" width="53.9" height="8" style="fill:url(#time-hatch);stroke:var(--fig-decode, #C59D3A);stroke-width:0.75"><title>Exact final: decode, 3.21 CPU-seconds per video over 4 workers</title></rect>
+<text x="253.9" y="224.0" font-size="13.5" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">Decode moved to 4 CPU workers, running alongside the GPU</text>
+<text x="24.0" y="274.0" font-size="16" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">Lossy final</text>
+<path d="M190.0,254.0 H190.3 Q190.3,254.0 190.3,254.0 V284.0 Q190.3,284.0 190.3,284.0 H190.0 Z" style="fill:var(--fig-preproc, #857565)"><title>Lossy final, Preprocess: 0.03 s per video</title></path>
+<path d="M192.3,254.0 H228.5 Q228.5,254.0 228.5,254.0 V284.0 Q228.5,284.0 228.5,284.0 H192.3 Z" style="fill:var(--fig-vit, #4C4E96)"><title>Lossy final, ViT: 0.57 s per video</title></path>
+<text x="200.3" y="274.0" font-size="13.5" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-paper, #F3EEE3);font-feature-settings:'lnum','tnum';">ViT</text>
+<path d="M230.5,254.0 H268.4 Q268.4,254.0 268.4,254.0 V284.0 Q268.4,284.0 268.4,284.0 H230.5 Z" style="fill:var(--fig-llm, #8E90C4)"><title>Lossy final, LLM: 0.59 s per video</title></path>
+<text x="238.5" y="274.0" font-size="13.5" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">LLM</text>
+<path d="M270.4,254.0 H272.9 Q275.9,254.0 275.9,257.0 V281.0 Q275.9,284.0 272.9,284.0 H270.4 Z" style="fill:var(--fig-xfer, #CFC4B0)"><title>Lossy final, Transfer: 0.08 s per video</title></path>
+<text x="285.9" y="275.0" font-size="17" font-family="'EB Garamond', Georgia, serif" font-weight="500" text-anchor="start" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">1.28 s</text>
+<rect x="190.0" y="288.0" width="52.7" height="8" style="fill:url(#time-hatch);stroke:var(--fig-decode, #C59D3A);stroke-width:0.75"><title>Lossy final: decode, 3.14 CPU-seconds per video over 4 workers</title></rect>
+<line x1="190.0" y1="102.0" x2="190.0" y2="306.0" style="stroke:var(--fig-ink, #2F2721);stroke-width:1.5"/>
+</svg>
+<figcaption><span class="fig-label">Figure 3</span>Seconds per video by stage on the 146-video dev set. In the two finals, decode runs in four CPU worker processes alongside the GPU; the hatched bar shows that work.</figcaption>
+</figure>
+<p><strong>Hiding CPU decode.</strong> Four CPU worker processes decode the next videos while the GPU processes the current one. Each video takes about 3.16 CPU-seconds to decode; spread over four workers, that is roughly 0.8 seconds of wall time per video, less than the GPU&rsquo;s 1.57 seconds. Decode drops off the critical path.</p>
+<p><strong>GPU preprocessing.</strong> The workers now only decode frames. Resize, normalize and patchify run on the GPU, and their cost on the critical path falls from 0.42 to 0.04 seconds per video. The model&rsquo;s inputs match the Hugging Face processor&rsquo;s, apart from pixel differences below one uint8 level.</p>
+<p><strong>A faster ViT.</strong> The ViT&rsquo;s time per video halves, from 1.21 to 0.63 seconds. Two changes contribute: fused elementwise kernels for RMSNorm, SwiGLU and the vision rotary embedding, compiled with <code>torch.compile</code>; and packed projections, which compute q/k/v in one GEMM instead of three and gate/up in one instead of two.</p>
+<p><strong>The LLM.</strong> In the exact final the LLM barely changes (0.88 to 0.82 seconds). The lossy final cuts it to 0.60 seconds with SageAttention2 (INT8 QK, FP8 PV) on the 36 LLM attention layers and FP8 (e4m3) MLP gate/up projections, with the quantization fused into the preceding RMSNorm. Measured one step at a time on the dev set, packed projections gave 1.013×, SageAttention2 on top gave 1.090×, and FP8 on top of that gave 1.101×.</p>
+<p><strong>A lean forward pass.</strong> We removed vocabulary logits, the KV cache and stored hidden states; mean pooling needs none of them. Peak GPU memory dropped from 27.3 to 11.5 GiB.</p>
+<p>The two recipes are plain config files: <a href="https://github.com/AnshuBhadiyadra/omni-embed-nemotron-efficient-inference/blob/main/configs/bench/fast_gpupre_fused_packed_full.yaml">exact final</a> and <a href="https://github.com/AnshuBhadiyadra/omni-embed-nemotron-efficient-inference/blob/main/configs/bench/fast_gpupre_fused_packed_sage_fp8_full.yaml">lossy final</a>.</p>
+<h2 id="what-we-tried-that-did-not-help">What we tried that did not help</h2>
+<p>We expected the ViT&rsquo;s per-window attention loop to be launch-bound. A profile said otherwise: the ViT was GPU-busy, not stalled, and grouping the windows into one call per window length gave 1.00× on its own.</p>
+<p>GPU video decode with NVDEC was 9% slower end to end than CPU decode, so we kept CPU decode with torchcodec. Dropping LLM layers is not viable: using layer 35 instead of 36 cuts dev-set NDCG@10 from 0.687 to 0.619. Exact frame deduplication could save at most about 1% of GPU time (1.81% of frame pairs on the dev set are exact duplicates), so we did not build it.</p>
+<h2 id="going-further-fewer-video-tokens">Going further: fewer video tokens</h2>
+<p>None of the following is in the final recipe. The headline numbers keep the model card&rsquo;s 2 fps so they stay comparable to the card recipe, but we wanted to know whether the model can take fewer video tokens without losing retrieval quality.</p>
+<p>We tested lower frame rates and content-aware token pruning, before and after the ViT, at several token budgets. The base is the lossy final at 2 fps. Quality is measured on the full 916-video set, one pass per variant, with 95% paired-bootstrap intervals.</p>
+<div class="wide table-wrap"><table>
+<thead>
+<tr>
+<th>Variant</th>
+<th>Tokens vs base</th>
+<th>NDCG@10</th>
+<th>Δ vs base [95% CI]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base: lossy final, 2 fps</td>
+<td>100%</td>
+<td>0.5750</td>
+<td>—</td>
+</tr>
+<tr>
+<td>1 fps</td>
+<td>59%</td>
+<td>0.5802</td>
+<td>+0.0052 [+0.0015, +0.0089]</td>
+</tr>
+<tr>
+<td>0.5 fps</td>
+<td>29%</td>
+<td>0.5814</td>
+<td>+0.0064 [+0.0009, +0.0119]</td>
+</tr>
+<tr>
+<td>0.25 fps</td>
+<td>15%</td>
+<td>0.5615</td>
+<td>−0.0135 [−0.0215, −0.0056]</td>
+</tr>
+<tr>
+<td>Prune before ViT, pixel change</td>
+<td>59%</td>
+<td>0.5746</td>
+<td>−0.0004 [−0.0051, +0.0043]</td>
+</tr>
+<tr>
+<td>Prune before ViT, motion vectors</td>
+<td>59%</td>
+<td>0.5733</td>
+<td>−0.0017 [−0.0069, +0.0032]</td>
+</tr>
+<tr>
+<td>Prune before ViT, random</td>
+<td>59%</td>
+<td>0.5626</td>
+<td>−0.0124 [−0.0172, −0.0076]</td>
+</tr>
+<tr>
+<td>Prune before ViT, pixel change, length-aware</td>
+<td>59%</td>
+<td>0.5850</td>
+<td>+0.0100 [+0.0056, +0.0144]</td>
+</tr>
+<tr>
+<td>Prune after ViT, pixel change</td>
+<td>59%</td>
+<td>0.5824</td>
+<td>+0.0074 [+0.0031, +0.0117]</td>
+</tr>
+<tr>
+<td>Prune after ViT, embedding similarity</td>
+<td>59%</td>
+<td>0.5899</td>
+<td>+0.0149 [+0.0104, +0.0194]</td>
+</tr>
+<tr>
+<td>1 fps + pixel pruning</td>
+<td>29%</td>
+<td>0.5778</td>
+<td>+0.0028 [−0.0033, +0.0089]</td>
+</tr>
+<tr>
+<td>0.5 fps + pixel pruning</td>
+<td>15%</td>
+<td>0.5685</td>
+<td>−0.0065 [−0.0147, +0.0016]</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="wide" id="figure-4">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 562" role="img" aria-label="Change in NDCG@10 for eleven pruning and frame-rate variants">
+<rect width="720" height="562" style="fill:var(--fig-paper, #F3EEE3)"/>
+<text x="24.0" y="34.0" font-size="21" font-family="'EB Garamond', Georgia, serif" font-weight="500" text-anchor="start" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">Fewer video tokens</text>
+<text x="24.0" y="58.0" font-size="15" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">Change in NDCG@10 against the lossy final at 2 fps; hollow dots: the 95% interval crosses zero</text>
+<line x1="360.0" y1="94.0" x2="360.0" y2="530.0" style="stroke:var(--fig-rule, #E3DAC9);stroke-width:1"/>
+<text x="360.0" y="548.0" font-size="13" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="middle" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">−0.02</text>
+<line x1="420.0" y1="94.0" x2="420.0" y2="530.0" style="stroke:var(--fig-rule, #E3DAC9);stroke-width:1"/>
+<text x="420.0" y="548.0" font-size="13" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="middle" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">−0.01</text>
+<line x1="540.0" y1="94.0" x2="540.0" y2="530.0" style="stroke:var(--fig-rule, #E3DAC9);stroke-width:1"/>
+<text x="540.0" y="548.0" font-size="13" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="middle" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">+0.01</text>
+<line x1="600.0" y1="94.0" x2="600.0" y2="530.0" style="stroke:var(--fig-rule, #E3DAC9);stroke-width:1"/>
+<text x="600.0" y="548.0" font-size="13" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="middle" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">+0.02</text>
+<line x1="480.0" y1="90.0" x2="480.0" y2="530.0" style="stroke:var(--fig-ink, #2F2721);stroke-width:1.5"/>
+<text x="480.0" y="84.0" font-size="13.5" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="middle" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">2 fps, 0.5750</text>
+<line x1="24.0" y1="108.0" x2="696.0" y2="108.0" style="stroke:var(--fig-rule, #E3DAC9);stroke-width:1"/>
+<text x="24.0" y="128.0" font-size="17" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';font-variant-caps:all-small-caps;letter-spacing:.06em;">59% of the tokens</text>
+<text x="24.0" y="155.0" font-size="15.5" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">1 fps</text>
+<line x1="489.1" x2="533.6" y1="150.0" y2="150.0" style="stroke:var(--fig-ink, #2F2721);stroke-width:1.5;stroke-linecap:round;opacity:.55"><title>1 fps: +0.0052 [+0.0015, +0.0089], NDCG@10 0.5802</title></line>
+<circle cx="511.2" cy="150.0" r="4.5" style="fill:var(--fig-ink, #2F2721);stroke:var(--fig-ink, #2F2721);stroke-width:1.5"><title>1 fps: +0.0052 [+0.0015, +0.0089], NDCG@10 0.5802</title></circle>
+<text x="648.0" y="155.0" font-size="14.5" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">+0.0052</text>
+<text x="24.0" y="181.0" font-size="15.5" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">Pixel change, before ViT</text>
+<line x1="449.4" x2="505.9" y1="176.0" y2="176.0" style="stroke:var(--fig-ink, #2F2721);stroke-width:1.5;stroke-linecap:round;opacity:.55"><title>Pixel change, before ViT: −0.0004 [−0.0051, +0.0043], NDCG@10 0.5746</title></line>
+<circle cx="477.5" cy="176.0" r="4.5" style="fill:var(--fig-paper, #F3EEE3);stroke:var(--fig-ink, #2F2721);stroke-width:1.5"><title>Pixel change, before ViT: −0.0004 [−0.0051, +0.0043], NDCG@10 0.5746</title></circle>
+<text x="648.0" y="181.0" font-size="14.5" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">−0.0004</text>
+<text x="24.0" y="207.0" font-size="15.5" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">Pixel change, length-aware, before ViT</text>
+<line x1="513.7" x2="566.3" y1="202.0" y2="202.0" style="stroke:var(--fig-ink, #2F2721);stroke-width:1.5;stroke-linecap:round;opacity:.55"><title>Pixel change, length-aware, before ViT: +0.0100 [+0.0056, +0.0144], NDCG@10 0.5850</title></line>
+<circle cx="540.0" cy="202.0" r="4.5" style="fill:var(--fig-ink, #2F2721);stroke:var(--fig-ink, #2F2721);stroke-width:1.5"><title>Pixel change, length-aware, before ViT: +0.0100 [+0.0056, +0.0144], NDCG@10 0.5850</title></circle>
+<text x="648.0" y="207.0" font-size="14.5" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">+0.0100</text>
+<text x="24.0" y="233.0" font-size="15.5" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">Motion vectors, before ViT</text>
+<line x1="438.9" x2="499.2" y1="228.0" y2="228.0" style="stroke:var(--fig-ink, #2F2721);stroke-width:1.5;stroke-linecap:round;opacity:.55"><title>Motion vectors, before ViT: −0.0017 [−0.0069, +0.0032], NDCG@10 0.5733</title></line>
+<circle cx="469.5" cy="228.0" r="4.5" style="fill:var(--fig-paper, #F3EEE3);stroke:var(--fig-ink, #2F2721);stroke-width:1.5"><title>Motion vectors, before ViT: −0.0017 [−0.0069, +0.0032], NDCG@10 0.5733</title></circle>
+<text x="648.0" y="233.0" font-size="14.5" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">−0.0017</text>
+<text x="24.0" y="259.0" font-size="15.5" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">Random, before ViT</text>
+<line x1="376.6" x2="434.6" y1="254.0" y2="254.0" style="stroke:var(--fig-ink, #2F2721);stroke-width:1.5;stroke-linecap:round;opacity:.55"><title>Random, before ViT: −0.0124 [−0.0172, −0.0076], NDCG@10 0.5626</title></line>
+<circle cx="405.7" cy="254.0" r="4.5" style="fill:var(--fig-ink, #2F2721);stroke:var(--fig-ink, #2F2721);stroke-width:1.5"><title>Random, before ViT: −0.0124 [−0.0172, −0.0076], NDCG@10 0.5626</title></circle>
+<text x="648.0" y="259.0" font-size="14.5" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">−0.0124</text>
+<text x="24.0" y="285.0" font-size="15.5" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">Pixel change, after ViT</text>
+<line x1="498.7" x2="550.2" y1="280.0" y2="280.0" style="stroke:var(--fig-ink, #2F2721);stroke-width:1.5;stroke-linecap:round;opacity:.55"><title>Pixel change, after ViT: +0.0074 [+0.0031, +0.0117], NDCG@10 0.5824</title></line>
+<circle cx="524.5" cy="280.0" r="4.5" style="fill:var(--fig-ink, #2F2721);stroke:var(--fig-ink, #2F2721);stroke-width:1.5"><title>Pixel change, after ViT: +0.0074 [+0.0031, +0.0117], NDCG@10 0.5824</title></circle>
+<text x="648.0" y="285.0" font-size="14.5" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">+0.0074</text>
+<text x="24.0" y="311.0" font-size="15.5" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">Embedding similarity, after ViT</text>
+<line x1="542.3" x2="596.6" y1="306.0" y2="306.0" style="stroke:var(--fig-accent, #8A3B2B);stroke-width:1.5;stroke-linecap:round;opacity:.55"><title>Embedding similarity, after ViT: +0.0149 [+0.0104, +0.0194], NDCG@10 0.5899</title></line>
+<circle cx="569.4" cy="306.0" r="4.5" style="fill:var(--fig-accent, #8A3B2B);stroke:var(--fig-accent, #8A3B2B);stroke-width:1.5"><title>Embedding similarity, after ViT: +0.0149 [+0.0104, +0.0194], NDCG@10 0.5899</title></circle>
+<text x="648.0" y="311.0" font-size="14.5" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">+0.0149</text>
+<line x1="24.0" y1="338.0" x2="696.0" y2="338.0" style="stroke:var(--fig-rule, #E3DAC9);stroke-width:1"/>
+<text x="24.0" y="358.0" font-size="17" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';font-variant-caps:all-small-caps;letter-spacing:.06em;">29% of the tokens</text>
+<text x="24.0" y="385.0" font-size="15.5" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">0.5 fps</text>
+<line x1="485.5" x2="551.1" y1="380.0" y2="380.0" style="stroke:var(--fig-ink, #2F2721);stroke-width:1.5;stroke-linecap:round;opacity:.55"><title>0.5 fps: +0.0064 [+0.0009, +0.0119], NDCG@10 0.5814</title></line>
+<circle cx="518.3" cy="380.0" r="4.5" style="fill:var(--fig-ink, #2F2721);stroke:var(--fig-ink, #2F2721);stroke-width:1.5"><title>0.5 fps: +0.0064 [+0.0009, +0.0119], NDCG@10 0.5814</title></circle>
+<text x="648.0" y="385.0" font-size="14.5" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">+0.0064</text>
+<text x="24.0" y="411.0" font-size="15.5" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">1 fps + pixel change</text>
+<line x1="460.2" x2="533.6" y1="406.0" y2="406.0" style="stroke:var(--fig-ink, #2F2721);stroke-width:1.5;stroke-linecap:round;opacity:.55"><title>1 fps + pixel change: +0.0028 [−0.0033, +0.0089], NDCG@10 0.5778</title></line>
+<circle cx="497.0" cy="406.0" r="4.5" style="fill:var(--fig-paper, #F3EEE3);stroke:var(--fig-ink, #2F2721);stroke-width:1.5"><title>1 fps + pixel change: +0.0028 [−0.0033, +0.0089], NDCG@10 0.5778</title></circle>
+<text x="648.0" y="411.0" font-size="14.5" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">+0.0028</text>
+<line x1="24.0" y1="438.0" x2="696.0" y2="438.0" style="stroke:var(--fig-rule, #E3DAC9);stroke-width:1"/>
+<text x="24.0" y="458.0" font-size="17" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';font-variant-caps:all-small-caps;letter-spacing:.06em;">15% of the tokens</text>
+<text x="24.0" y="485.0" font-size="15.5" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">0.25 fps</text>
+<line x1="351.2" x2="446.2" y1="480.0" y2="480.0" style="stroke:var(--fig-ink, #2F2721);stroke-width:1.5;stroke-linecap:round;opacity:.55"><title>0.25 fps: −0.0135 [−0.0215, −0.0056], NDCG@10 0.5615</title></line>
+<circle cx="398.9" cy="480.0" r="4.5" style="fill:var(--fig-ink, #2F2721);stroke:var(--fig-ink, #2F2721);stroke-width:1.5"><title>0.25 fps: −0.0135 [−0.0215, −0.0056], NDCG@10 0.5615</title></circle>
+<text x="648.0" y="485.0" font-size="14.5" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">−0.0135</text>
+<text x="24.0" y="511.0" font-size="15.5" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">0.5 fps + pixel change</text>
+<line x1="391.6" x2="489.4" y1="506.0" y2="506.0" style="stroke:var(--fig-ink, #2F2721);stroke-width:1.5;stroke-linecap:round;opacity:.55"><title>0.5 fps + pixel change: −0.0065 [−0.0147, +0.0016], NDCG@10 0.5685</title></line>
+<circle cx="440.8" cy="506.0" r="4.5" style="fill:var(--fig-paper, #F3EEE3);stroke:var(--fig-ink, #2F2721);stroke-width:1.5"><title>0.5 fps + pixel change: −0.0065 [−0.0147, +0.0016], NDCG@10 0.5685</title></circle>
+<text x="648.0" y="511.0" font-size="14.5" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">−0.0065</text>
+</svg>
+<figcaption><span class="fig-label">Figure 4</span>Change in NDCG@10 against the lossy final at 2 fps for the 11 variants, grouped by the share of video tokens kept.</figcaption>
+</figure>
+<p>Content-aware signals beat random pruning. Pruning after the ViT beats pruning before it, and the embedding-similarity signal (as in vLLM&rsquo;s EVS) works best. Pruning before the ViT did not beat simply lowering the frame rate at the same token count.</p>
+<p>One result surprised us: lowering the frame rate to 1 or 0.5 fps scored slightly <em>higher</em> than 2 fps on this corpus. We have not tested why. One candidate is that at 2 fps the model&rsquo;s 768-frame cap cuts off the end of long videos.</p>
+<p>On the dev set, the speed gains over the lossy final were: 1 fps 1.70×, 0.5 fps 2.78×, pixel pruning before the ViT 1.40×, embedding similarity after the ViT 1.15×, 1 fps plus pixel pruning 2.29×. Pruning before the ViT is slower than the token-matched frame rate because it still decodes and scores every 2 fps frame. The full-set pruning runs were single cold passes, so we do not quote their speed.</p>
+<h2 id="reproduce-it">Reproduce it</h2>
+<p>Setup is in the repository <a href="https://github.com/AnshuBhadiyadra/omni-embed-nemotron-efficient-inference">README</a>: <code>bash scripts/setup.sh</code>, then the model and dataset download. Then:</p>
+<pre><code class="language-bash">N3=&quot;--set warmup=1 --set repeats=3 --set stage_repeats=0&quot;
+OV=&quot;--set pipeline_args.fast.overlap.workers=4 --set pipeline_args.fast.overlap.torchcodec_threads=4 --set pipeline_args.fast.overlap.depth=16&quot;
+uv run python -m benchmark.run --config configs/bench/baseline_full.yaml --set pipeline_args.attn_implementation=flash_attention_2 $N3
+uv run python -m benchmark.run --config configs/bench/fast_gpupre_fused_packed_full.yaml $OV $N3
+uv run python -m benchmark.run --config configs/bench/fast_gpupre_fused_packed_sage_fp8_full.yaml $OV $N3
+</code></pre>
+<p>The full evaluation is one Slurm job, <a href="https://github.com/AnshuBhadiyadra/omni-embed-nemotron-efficient-inference/blob/main/scripts/slurm/final_all.sbatch"><code>scripts/slurm/final_all.sbatch</code></a>. Set <code>DRY_RUN=1</code> to print every command without running it.</p>
+<h2 id="slides">Slides</h2>
+<p>The three course presentations behind this post: <a href="slides/evaluation-1.pdf">Evaluation 1</a> (the baseline profile, token budgets and decode overlap), <a href="slides/evaluation-2.pdf">Evaluation 2</a> (the lean forward pass and fused kernels) and the <a href="slides/final-evaluation.pdf">final evaluation</a>.</p>
+<h2 id="limits">Limits</h2>
+<p>One GPU model (L40S), one 916-video FineVideo subset, video-only retrieval, one video per forward pass, three timed passes per pipeline. CPU decode speed depends on the host CPU, so the speedup will differ on other machines. The lossy methods are judged by retrieval quality, not by matching embeddings.</p>
+<p>This was a project for the course Programming AI Accelerators at IIIT Hyderabad.</p>
+  </article>
+</main>
+<footer class="site">
+  <p>Code released under the MIT licence.</p>
+  <p>Independent project; not affiliated with NVIDIA.</p>
+</footer>
+</body>
+</html>

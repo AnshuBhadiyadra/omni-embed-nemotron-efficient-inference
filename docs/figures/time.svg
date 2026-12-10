@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 336" width="720" height="336" role="img" aria-label="Seconds per video by stage for the three pipelines">
+<defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--fig-paper, #F3EEE3)"/><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--fig-decode, #C59D3A);stroke-width:2"/></pattern></defs>
+<rect width="720" height="336" style="fill:var(--fig-paper, #F3EEE3)"/>
+<text x="24.0" y="34.0" font-size="21" font-family="'EB Garamond', Georgia, serif" font-weight="500" text-anchor="start" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">Where the time goes</text>
+<text x="24.0" y="58.0" font-size="15" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">Seconds per video by stage, 146 videos, one CUDA-synchronised pass per pipeline</text>
+<line x1="257.1" y1="102.0" x2="257.1" y2="306.0" style="stroke:var(--fig-rule, #E3DAC9);stroke-width:1"/>
+<text x="257.1" y="322.0" font-size="13" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="middle" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">1 s</text>
+<line x1="324.3" y1="102.0" x2="324.3" y2="306.0" style="stroke:var(--fig-rule, #E3DAC9);stroke-width:1"/>
+<text x="324.3" y="322.0" font-size="13" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="middle" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">2 s</text>
+<line x1="391.4" y1="102.0" x2="391.4" y2="306.0" style="stroke:var(--fig-rule, #E3DAC9);stroke-width:1"/>
+<text x="391.4" y="322.0" font-size="13" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="middle" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">3 s</text>
+<line x1="458.6" y1="102.0" x2="458.6" y2="306.0" style="stroke:var(--fig-rule, #E3DAC9);stroke-width:1"/>
+<text x="458.6" y="322.0" font-size="13" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="middle" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">4 s</text>
+<line x1="525.7" y1="102.0" x2="525.7" y2="306.0" style="stroke:var(--fig-rule, #E3DAC9);stroke-width:1"/>
+<text x="525.7" y="322.0" font-size="13" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="middle" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">5 s</text>
+<line x1="592.9" y1="102.0" x2="592.9" y2="306.0" style="stroke:var(--fig-rule, #E3DAC9);stroke-width:1"/>
+<text x="592.9" y="322.0" font-size="13" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="middle" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">6 s</text>
+<line x1="660.0" y1="102.0" x2="660.0" y2="306.0" style="stroke:var(--fig-rule, #E3DAC9);stroke-width:1"/>
+<text x="660.0" y="322.0" font-size="13" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="middle" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">7 s</text>
+<text x="24.0" y="138.0" font-size="16" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">Model card recipe</text>
+<path d="M190.0,118.0 H482.2 Q482.2,118.0 482.2,118.0 V148.0 Q482.2,148.0 482.2,148.0 H190.0 Z" style="fill:var(--fig-decode, #C59D3A)"><title>Model card recipe, Decode: 4.38 s per video</title></path>
+<text x="198.0" y="138.0" font-size="13.5" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">Decode 4.38 s</text>
+<path d="M484.2,118.0 H510.5 Q510.5,118.0 510.5,118.0 V148.0 Q510.5,148.0 510.5,148.0 H484.2 Z" style="fill:var(--fig-preproc, #857565)"><title>Model card recipe, Preprocess: 0.42 s per video</title></path>
+<line x1="498.3" y1="116.0" x2="498.3" y2="109.0" style="stroke:var(--fig-soft, #6F6255);stroke-width:0.75"/>
+<text x="498.3" y="105.0" font-size="13" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="middle" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">Preprocess</text>
+<path d="M512.5,118.0 H591.5 Q591.5,118.0 591.5,118.0 V148.0 Q591.5,148.0 591.5,148.0 H512.5 Z" style="fill:var(--fig-vit, #4C4E96)"><title>Model card recipe, ViT: 1.21 s per video</title></path>
+<text x="520.5" y="138.0" font-size="13.5" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-paper, #F3EEE3);font-feature-settings:'lnum','tnum';">ViT</text>
+<path d="M593.5,118.0 H650.7 Q650.7,118.0 650.7,118.0 V148.0 Q650.7,148.0 650.7,148.0 H593.5 Z" style="fill:var(--fig-llm, #8E90C4)"><title>Model card recipe, LLM: 0.88 s per video</title></path>
+<text x="601.5" y="138.0" font-size="13.5" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">LLM</text>
+<path d="M652.7,118.0 H653.0 Q656.0,118.0 656.0,121.0 V145.0 Q656.0,148.0 653.0,148.0 H652.7 Z" style="fill:var(--fig-xfer, #CFC4B0)"><title>Model card recipe, Transfer: 0.05 s per video</title></path>
+<text x="666.0" y="139.0" font-size="17" font-family="'EB Garamond', Georgia, serif" font-weight="500" text-anchor="start" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">6.94 s</text>
+<text x="24.0" y="202.0" font-size="16" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">Exact final</text>
+<path d="M190.0,182.0 H190.3 Q190.3,182.0 190.3,182.0 V212.0 Q190.3,212.0 190.3,212.0 H190.0 Z" style="fill:var(--fig-preproc, #857565)"><title>Exact final, Preprocess: 0.03 s per video</title></path>
+<path d="M192.3,182.0 H232.9 Q232.9,182.0 232.9,182.0 V212.0 Q232.9,212.0 232.9,212.0 H192.3 Z" style="fill:var(--fig-vit, #4C4E96)"><title>Exact final, ViT: 0.63 s per video</title></path>
+<text x="200.3" y="202.0" font-size="13.5" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-paper, #F3EEE3);font-feature-settings:'lnum','tnum';">ViT</text>
+<path d="M234.9,182.0 H288.0 Q288.0,182.0 288.0,182.0 V212.0 Q288.0,212.0 288.0,212.0 H234.9 Z" style="fill:var(--fig-llm, #8E90C4)"><title>Exact final, LLM: 0.82 s per video</title></path>
+<text x="242.9" y="202.0" font-size="13.5" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">LLM</text>
+<path d="M290.0,182.0 H292.4 Q295.4,182.0 295.4,185.0 V209.0 Q295.4,212.0 292.4,212.0 H290.0 Z" style="fill:var(--fig-xfer, #CFC4B0)"><title>Exact final, Transfer: 0.08 s per video</title></path>
+<text x="305.4" y="203.0" font-size="17" font-family="'EB Garamond', Georgia, serif" font-weight="500" text-anchor="start" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">1.57 s</text>
+<rect x="190.0" y="216.0" width="53.9" height="8" style="fill:url(#hatch);stroke:var(--fig-decode, #C59D3A);stroke-width:0.75"><title>Exact final: decode, 3.21 CPU-seconds per video over 4 workers</title></rect>
+<text x="253.9" y="224.0" font-size="13.5" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">Decode moved to 4 CPU workers, running alongside the GPU</text>
+<text x="24.0" y="274.0" font-size="16" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">Lossy final</text>
+<path d="M190.0,254.0 H190.3 Q190.3,254.0 190.3,254.0 V284.0 Q190.3,284.0 190.3,284.0 H190.0 Z" style="fill:var(--fig-preproc, #857565)"><title>Lossy final, Preprocess: 0.03 s per video</title></path>
+<path d="M192.3,254.0 H228.5 Q228.5,254.0 228.5,254.0 V284.0 Q228.5,284.0 228.5,284.0 H192.3 Z" style="fill:var(--fig-vit, #4C4E96)"><title>Lossy final, ViT: 0.57 s per video</title></path>
+<text x="200.3" y="274.0" font-size="13.5" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-paper, #F3EEE3);font-feature-settings:'lnum','tnum';">ViT</text>
+<path d="M230.5,254.0 H268.4 Q268.4,254.0 268.4,254.0 V284.0 Q268.4,284.0 268.4,284.0 H230.5 Z" style="fill:var(--fig-llm, #8E90C4)"><title>Lossy final, LLM: 0.59 s per video</title></path>
+<text x="238.5" y="274.0" font-size="13.5" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">LLM</text>
+<path d="M270.4,254.0 H272.9 Q275.9,254.0 275.9,257.0 V281.0 Q275.9,284.0 272.9,284.0 H270.4 Z" style="fill:var(--fig-xfer, #CFC4B0)"><title>Lossy final, Transfer: 0.08 s per video</title></path>
+<text x="285.9" y="275.0" font-size="17" font-family="'EB Garamond', Georgia, serif" font-weight="500" text-anchor="start" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">1.28 s</text>
+<rect x="190.0" y="288.0" width="52.7" height="8" style="fill:url(#hatch);stroke:var(--fig-decode, #C59D3A);stroke-width:0.75"><title>Lossy final: decode, 3.14 CPU-seconds per video over 4 workers</title></rect>
+<line x1="190.0" y1="102.0" x2="190.0" y2="306.0" style="stroke:var(--fig-ink, #2F2721);stroke-width:1.5"/>
+</svg>

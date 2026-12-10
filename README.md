@@ -4,6 +4,9 @@ A faster way to compute video embeddings with
 [`nvidia/omni-embed-nemotron-3b`](https://huggingface.co/nvidia/omni-embed-nemotron-3b) on a single GPU,
 with retrieval quality unchanged.
 
+Write-up with figures: [anshubhadiyadra.github.io/omni-embed-nemotron-efficient-inference](https://anshubhadiyadra.github.io/omni-embed-nemotron-efficient-inference/).
+Course presentations: [`docs/slides/`](docs/slides/).
+
 On one NVIDIA L40S, over 916 FineVideo videos and 4567 text queries:
 
 | Pipeline | Videos/s | Speedup | Peak memory | Energy per video | NDCG@10 |

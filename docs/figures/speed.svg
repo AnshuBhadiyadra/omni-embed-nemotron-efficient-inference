@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 344" width="720" height="344" role="img" aria-label="Videos per second: card recipe, exact final, lossy final">
+<rect width="720" height="344" style="fill:var(--fig-paper, #F3EEE3)"/>
+<text x="24.0" y="34.0" font-size="21" font-family="'EB Garamond', Georgia, serif" font-weight="500" text-anchor="start" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">Throughput</text>
+<text x="24.0" y="58.0" font-size="15" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="start" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">Videos encoded per second on one NVIDIA L40S, 916 FineVideo videos, median of 3 passes</text>
+<path d="M110.0,300.0 V266.0 Q110.0,263.0 113.0,263.0 H227.0 Q230.0,263.0 230.0,266.0 V300.0 Z" style="fill:var(--fig-greige, #D9D0BF)"><title>Model card recipe: 0.156 videos/s, 1.00×</title></path>
+<text x="170.0" y="237.0" font-size="22" font-family="'EB Garamond', Georgia, serif" font-weight="500" text-anchor="middle" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">1.00×</text>
+<text x="170.0" y="255.0" font-size="14" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="middle" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">0.156 videos/s</text>
+<text x="170.0" y="324.0" font-size="16" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="middle" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">Model card recipe</text>
+<path d="M300.0,300.0 V154.5 Q300.0,151.5 303.0,151.5 H417.0 Q420.0,151.5 420.0,154.5 V300.0 Z" style="fill:var(--fig-accent, #8A3B2B)"><title>Exact final: 0.625 videos/s, 4.01×</title></path>
+<text x="360.0" y="125.5" font-size="22" font-family="'EB Garamond', Georgia, serif" font-weight="500" text-anchor="middle" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">4.01×</text>
+<text x="360.0" y="143.5" font-size="14" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="middle" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">0.625 videos/s</text>
+<text x="360.0" y="324.0" font-size="16" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="middle" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">Exact final</text>
+<path d="M490.0,300.0 V121.0 Q490.0,118.0 493.0,118.0 H607.0 Q610.0,118.0 610.0,121.0 V300.0 Z" style="fill:var(--fig-greige-dk, #B9AC96)"><title>Lossy final: 0.766 videos/s, 4.92×</title></path>
+<text x="550.0" y="92.0" font-size="22" font-family="'EB Garamond', Georgia, serif" font-weight="500" text-anchor="middle" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">4.92×</text>
+<text x="550.0" y="110.0" font-size="14" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="middle" style="fill:var(--fig-soft, #6F6255);font-feature-settings:'lnum','tnum';">0.766 videos/s</text>
+<text x="550.0" y="324.0" font-size="16" font-family="'EB Garamond', Georgia, serif" font-weight="400" text-anchor="middle" style="fill:var(--fig-ink, #2F2721);font-feature-settings:'lnum','tnum';">Lossy final</text>
+<line x1="90.0" y1="300.0" x2="630.0" y2="300.0" style="stroke:var(--fig-ink, #2F2721);stroke-width:1.5"/>
+</svg>
