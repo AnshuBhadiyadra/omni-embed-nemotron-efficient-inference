@@ -1,0 +1,39 @@
+{
+  "dataset": "HuggingFaceFV/finevideo",
+  "dataset_revision": "84c74091e1c6ee7a5dffabfafb5c9033e4718883",
+  "seed": 20261024,
+  "scan_shards": 200,
+  "n_videos": 916,
+  "selection_script_git_sha": "dc95521f03806ada3841bcdd75f8e8da4fe1ed5d",
+  "manifest_sha256": "6da4319935eb4be8c08fd17a92014804f4ef3de2fdfcc398db7e58d281ff73b3",
+  "finalized": true,
+  "buckets": [
+    [
+      0,
+      60,
+      0.15
+    ],
+    [
+      60,
+      180,
+      0.25
+    ],
+    [
+      180,
+      300,
+      0.2
+    ],
+    [
+      300,
+      600,
+      0.25
+    ],
+    [
+      600,
+      null,
+      0.15
+    ]
+  ],
+  "total_bytes": 13321925917,
+  "videos_without_audio": []
+}

@@ -1,0 +1,114 @@
+{
+  "energy": {
+    "clocks_end": {
+      "0": {
+        "mem_clock_mhz": 9001,
+        "power_draw_w": 351.909,
+        "power_limit_w": 350.0,
+        "sm_clock_mhz": 1590
+      }
+    },
+    "clocks_start": {
+      "0": {
+        "mem_clock_mhz": 9001,
+        "power_draw_w": 111.006,
+        "power_limit_w": 350.0,
+        "sm_clock_mhz": 2520
+      }
+    },
+    "elapsed_s": 31.34818054479547,
+    "joules_per_video": 1203.17375,
+    "method": "nvml_total_energy",
+    "per_gpu_j": {
+      "0": 4812.695
+    },
+    "total_j": 4812.695
+  },
+  "flags": {
+    "gpu_shared_with_other_processes": false,
+    "plumbing_only": true,
+    "profile_mode": false
+  },
+  "memory": {
+    "peak_allocated_bytes": {
+      "0": 12422294528
+    }
+  },
+  "pipeline": "fast",
+  "quality": {
+    "enabled": false
+  },
+  "run_id": "20261126-201035-fast-single_gpu_baseline-c5a2254",
+  "schema_version": 1,
+  "suite": "single_gpu_baseline",
+  "throughput": {
+    "tokens_per_sec": 1787.22426824824,
+    "tokens_per_sec_by_modality": {
+      "audio": 0.0,
+      "text": 2.2969573973416386,
+      "video": 1784.9273108508983
+    },
+    "videos_per_sec": 0.1276087442967577
+  },
+  "timing": {
+    "cold_start": {
+      "first_batch_pass_s": null,
+      "model_load_s": 10.942622944014147
+    },
+    "e2e_s": {
+      "max": 31.34581428603269,
+      "mean": 31.34581428603269,
+      "median": 31.34581428603269,
+      "min": 31.34581428603269,
+      "n": 1,
+      "p25": 31.34581428603269,
+      "p75": 31.34581428603269,
+      "stdev": 0.0
+    },
+    "per_iteration_s": [
+      31.34581428603269
+    ],
+    "repeats": 1,
+    "stage_repeats": 0,
+    "warmup": 0
+  },
+  "tokens": {
+    "per_video": [
+      {
+        "audio": 0,
+        "text": 18,
+        "video": 23040,
+        "video_id": "--F9UWsnPxE"
+      },
+      {
+        "audio": 0,
+        "text": 18,
+        "video": 10800,
+        "video_id": "-1GomXMMaHI"
+      },
+      {
+        "audio": 0,
+        "text": 18,
+        "video": 9960,
+        "video_id": "-1u_S1ANsrA"
+      },
+      {
+        "audio": 0,
+        "text": 18,
+        "video": 12150,
+        "video_id": "-4BLV6hxfbI"
+      }
+    ],
+    "total_by_modality": {
+      "audio": 0,
+      "text": 72,
+      "video": 55950
+    }
+  },
+  "workload": {
+    "batch_size": 4,
+    "manifest_hash": "6da4319935eb4be8c08fd17a92014804f4ef3de2fdfcc398db7e58d281ff73b3",
+    "modality": "video",
+    "n_videos": 4
+  }
+}

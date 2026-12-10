@@ -1,0 +1,36 @@
+# Example benchmark config. Copy and edit; see benchmark/README.md.
+suite: single_gpu_baseline
+pipeline: baseline            # registry name (src/omni_embed_fastpath/pipelines)
+pipeline_args: {}             # passed to the Pipeline (e.g. attn_implementation)
+seed: 0
+
+workload:
+  manifest: data_manifests/full.jsonl
+  dataset_dir: dataset/full
+  modality: video             # text | audio | video | audio_video_separate
+  duration_buckets: []        # e.g. [short, medium] or [[0, 120]]; empty = all
+  limit: null                 # all full-tier videos
+  batch_size: 1
+  sort: null                  # duration | null
+
+gpus:
+  ids: [0]
+
+video:                        # processor settings (from model card / paper)
+  fps: 2
+  min_pixels: 6272            # 32*14*14
+  max_pixels: 50176           # 64*28*28
+audio:
+  enabled: true
+  max_length: 2048000
+
+warmup: 1
+repeats: 3
+stage_repeats: 1              # synced per-stage passes (stages.csv)
+
+profile:
+  iterations: 2               # used with --profile
+
+quality:
+  enabled: true
+  ks: [1, 5, 10]

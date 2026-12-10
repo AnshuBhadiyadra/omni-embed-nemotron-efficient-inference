@@ -1,0 +1,11 @@
+2026-11-27 09:19:26,179 INFO run_id=20261127-034926-fast-single_gpu_baseline-c5a2254 config=configs/bench/fast_gpupre_fused_packed_sage_fp8_dev.yaml
+2026-11-27 09:19:37,040 INFO fp8_mlp: layers patched {'llm': 36, 'vit': 32} ({'targets': ['llm', 'vit'], 'scale': 'dynamic', 'min_rows': 1024})
+2026-11-27 09:19:37,056 INFO packed_linear: 100 projection groups packed
+2026-11-27 09:19:37,058 INFO sage_attention: 36 LLM attention modules routed ({'kernel': 'fp8_cuda', 'min_seq_len': 1024, 'kwargs': {}})
+2026-11-27 09:19:37,059 INFO fast: attn=flash_attention_2 lean=True vit_grouped=True overlap={'workers': 4, 'backend': 'process', 'depth': 16, 'torch_threads': 4, 'torchcodec_threads': 4}
+2026-11-27 09:19:37,059 INFO prune: {'signal': 'pixel', 'placement': 'pre', 'match_fps': 0.5, 'length_alpha': 0.0, 'mv_cache': 'results/_cache/mv', 'seed': 0, 'fps_in': 1.0}
+2026-11-27 09:19:37,118 INFO model load: 10.79s
+2026-11-27 09:25:52,041 INFO prune: 0 grid mismatches []; 0 capped
+2026-11-27 09:25:52,041 INFO sage_attention calls: {'sage': 16992, 'fallback': 30132}
+2026-11-27 09:25:52,041 INFO fp8_mlp calls: {'fp8': 35552, 'fallback': 30260}
+2026-11-27 09:25:53,905 INFO wrote results/20261127-034926-fast-single_gpu_baseline-c5a2254

@@ -1,0 +1,74 @@
+[project]
+name = "omni-embed-fastpath"
+version = "0.1.0"
+description = "Single-GPU inference for tri-modal retrieval with omni-embed-nemotron-3b"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "audioread>=3.1.0",
+    "av>=19.0.2",
+    "huggingface-hub>=2.3.0",
+    "librosa>=1.0.0",
+    "numpy>=2.5.4",
+    "nvidia-ml-py>=13.615.71",
+    "pandas>=3.1.0",
+    "pyarrow>=26.0.0",
+    "pyyaml>=6.0.3",
+    "qwen-omni-utils>=0.0.9",
+    "soundfile>=0.14.0",
+    "torch>=2.14.1",
+    "torchaudio>=2.11.0",
+    "torchcodec>=0.17.0",
+    "torchvision>=0.29.1",
+    "transformers>=5.20.2",
+]
+
+[project.scripts]
+fastpath-bench = "benchmark.run:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/omni_embed_fastpath", "benchmark"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+    "ruff>=0.17.2",
+]
+# Optional: FlashAttention-2 for the `fast` pipeline (attn_implementation: flash_attention_2). Prebuilt
+# third-party wheel for torch 2.14 + cu126 + cp312, linux x86_64 only (node-b). Install: uv sync --group fa2
+# Source: https://github.com/mjun0812/flash-attention-prebuild-wheels/releases/tag/v0.10.0
+fa2 = [
+    "flash-attn @ https://github.com/mjun0812/flash-attention-prebuild-wheels/releases/download/v0.10.0/flash_attn-2.8.3+cu126torch2.14-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl ; sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+
+[tool.uv]
+# fa2 installs only on linux x86_64 (marker); elsewhere the group is empty, so plain `uv sync --frozen` works everywhere.
+default-groups = ["dev", "fa2"]
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu126", marker = "sys_platform == 'linux' and platform_machine == 'x86_64'" }]
+torchvision = [{ index = "pytorch-cu126", marker = "sys_platform == 'linux' and platform_machine == 'x86_64'" }]
+torchaudio = [{ index = "pytorch-cu126", marker = "sys_platform == 'linux' and platform_machine == 'x86_64'" }]
+torchcodec = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux' and platform_machine == 'x86_64'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

@@ -1,0 +1,38 @@
+{
+  "base": "results/20261127-173339-fast-single_gpu_baseline-c5a2254",
+  "manifest": "data_manifests/full.jsonl",
+  "n_queries": 4567,
+  "n_docs": 916,
+  "equal_tokens": false,
+  "queries": "base",
+  "query_tol": 0.001,
+  "runs": [
+    {
+      "run": "results/20261127-192437-fast-single_gpu_baseline-c5a2254",
+      "queries": "base",
+      "query_max_abs_diff": 0.0,
+      "delta_ndcg10": 0.01041144562005643,
+      "ci": [
+        0.006110350291437117,
+        0.01475623231122874
+      ],
+      "ndcg10_base": 0.574589899891348,
+      "ndcg10_base_harness": 0.574589899891348,
+      "ndcg10_run": 0.5850013455114044,
+      "ndcg10_run_own_queries": 0.5850013455114044,
+      "ndcg10_run_harness": 0.5850013455114044,
+      "delta_recall1": 0.01116706809721918,
+      "video_tokens_run": 7299640,
+      "video_tokens_base": 7299580,
+      "video_token_ratio": 1.0000082196509936,
+      "doc_cosine": {
+        "mean": 0.9696227780630421,
+        "p01": 0.8721250618002706,
+        "min": 0.8180121748506791
+      },
+      "n_resamples": 50000,
+      "alpha": 0.05,
+      "seed": 0
+    }
+  ]
+}

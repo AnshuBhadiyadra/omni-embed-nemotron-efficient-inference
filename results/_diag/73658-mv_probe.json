@@ -1,0 +1,182 @@
+{
+ "label": "DIAGNOSTIC",
+ "manifest": "data_manifests/dev.jsonl",
+ "vopts": {
+  "min_pixels": 6272,
+  "max_pixels": 50176
+ },
+ "videos": [
+  {
+   "id": "-58VD3z7ZiQ",
+   "frames": 4859,
+   "frames_with_mvs": 4783,
+   "keyframes": 73,
+   "grid": [
+    323,
+    6,
+    10
+   ],
+   "source_hw": [
+    360,
+    640
+   ],
+   "grid_math_s": 2.7686961060389876,
+   "mv_coverage_mean": 0.9405153214736975,
+   "mv_coverage_min": 0.003260869565217391,
+   "future_ref_mvs": 0,
+   "keyframe_patches": 71,
+   "patches": 323,
+   "inf_unit_share": 0.02264276228419655,
+   "static_fraction": {
+    "0.0": 0.3349933598937583,
+    "0.5": 0.4199867197875166,
+    "1.0": 0.4658034528552457,
+    "2.0": 0.5169986719787517
+   },
+   "plain_decode_s": 1.6940045258961618,
+   "export_decode_s": 1.3691968279890716,
+   "export_overhead": -0.19173956913442158
+  },
+  {
+   "id": "0bCr1XjKKwc",
+   "frames": 1751,
+   "frames_with_mvs": 1716,
+   "keyframes": 35,
+   "grid": [
+    58,
+    10,
+    6
+   ],
+   "source_hw": [
+    640,
+    360
+   ],
+   "grid_math_s": 1.2223808038979769,
+   "mv_coverage_mean": 0.9511781696564305,
+   "mv_coverage_min": 0.020652173913043477,
+   "future_ref_mvs": 0,
+   "keyframe_patches": 34,
+   "patches": 58,
+   "inf_unit_share": 0.08405797101449275,
+   "static_fraction": {
+    "0.0": 0.0,
+    "0.5": 0.0007246376811594203,
+    "1.0": 0.11014492753623188,
+    "2.0": 0.22101449275362317
+   },
+   "plain_decode_s": 0.4343939949758351,
+   "export_decode_s": 0.4729983920697123,
+   "export_overhead": 0.08886954594302043
+  },
+  {
+   "id": "0eL3t-AoIV8",
+   "frames": 6655,
+   "frames_with_mvs": 6602,
+   "keyframes": 53,
+   "grid": [
+    266,
+    6,
+    10
+   ],
+   "source_hw": [
+    360,
+    640
+   ],
+   "grid_math_s": 5.3912430324126035,
+   "mv_coverage_mean": 0.9721352554561858,
+   "mv_coverage_min": 0.27391304347826084,
+   "future_ref_mvs": 5111879,
+   "keyframe_patches": 52,
+   "patches": 266,
+   "inf_unit_share": 0.01697965571205008,
+   "static_fraction": {
+    "0.0": 0.4298904538341158,
+    "0.5": 0.504225352112676,
+    "1.0": 0.5256651017214398,
+    "2.0": 0.548904538341158
+   },
+   "plain_decode_s": 2.80120095401071,
+   "export_decode_s": 2.694030157988891,
+   "export_overhead": -0.03825887459747357
+  },
+  {
+   "id": "0k4cY6ZJc3w",
+   "frames": 2883,
+   "frames_with_mvs": 2852,
+   "keyframes": 31,
+   "grid": [
+    96,
+    6,
+    10
+   ],
+   "source_hw": [
+    360,
+    640
+   ],
+   "grid_math_s": 1.865281289909035,
+   "mv_coverage_mean": 0.9870678090127446,
+   "mv_coverage_min": 0.35434782608695653,
+   "future_ref_mvs": 1929126,
+   "keyframe_patches": 30,
+   "patches": 96,
+   "inf_unit_share": 0.015897435897435898,
+   "static_fraction": {
+    "0.0": 0.13846153846153847,
+    "0.5": 0.2858974358974359,
+    "1.0": 0.3302564102564103,
+    "2.0": 0.40282051282051284
+   },
+   "plain_decode_s": 0.8903156630694866,
+   "export_decode_s": 1.0947052580304444,
+   "export_overhead": 0.22956980702360807
+  },
+  {
+   "id": "1rcdfWq6m-o",
+   "frames": 8347,
+   "frames_with_mvs": 8219,
+   "keyframes": 127,
+   "grid": [
+    333,
+    6,
+    10
+   ],
+   "source_hw": [
+    360,
+    640
+   ],
+   "grid_math_s": 6.673118893289939,
+   "mv_coverage_mean": 0.876533826711173,
+   "mv_coverage_min": 0.13152173913043477,
+   "future_ref_mvs": 3219998,
+   "keyframe_patches": 113,
+   "patches": 333,
+   "inf_unit_share": 0.05593607305936073,
+   "static_fraction": {
+    "0.0": 0.0022070015220700154,
+    "0.5": 0.014840182648401826,
+    "1.0": 0.02823439878234399,
+    "2.0": 0.04345509893455099
+   },
+   "plain_decode_s": 3.831052143126726,
+   "export_decode_s": 3.6680996909271926,
+   "export_overhead": -0.04253464743148583
+  }
+ ],
+ "summary": {
+  "n_videos": 5,
+  "n_errors": 0,
+  "mv_coverage_median": 0.9511781696564305,
+  "mv_coverage_min": 0.003260869565217391,
+  "inf_unit_share_median": 0.02264276228419655,
+  "export_overhead_median": -0.03825887459747357,
+  "keyframe_patch_share_pooled": 0.2788104089219331,
+  "videos_with_future_refs": 3,
+  "static_fraction_median": {
+   "0.0": 0.13846153846153847,
+   "0.5": 0.2858974358974359,
+   "1.0": 0.3302564102564103,
+   "2.0": 0.40282051282051284
+  },
+  "blind_spot": "zero MV with large residual reads as static (no residual/skip flag in export_mvs)"
+ }
+}

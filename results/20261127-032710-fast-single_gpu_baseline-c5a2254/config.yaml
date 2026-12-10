@@ -1,0 +1,62 @@
+suite: single_gpu_baseline
+pipeline: fast
+pipeline_args:
+  attn_implementation: flash_attention_2
+  fast:
+    lean: true
+    vit_grouped_attention: true
+    gpu_preprocess: true
+    fused_ops: true
+    packed_linear: true
+    sage_attention:
+      kernel: fp8_cuda
+      min_seq_len: 1024
+      kwargs: {}
+    fp8_mlp:
+      targets:
+      - llm
+      - vit
+      scale: dynamic
+      min_rows: 1024
+    overlap:
+      workers: 4
+      backend: process
+      depth: 16
+      torch_threads: 4
+      torchcodec_threads: 4
+    prune:
+      signal: pixel
+      placement: pre
+      match_fps: 1.0
+      length_alpha: 0.0
+      seed: 0
+seed: 0
+workload:
+  manifest: data_manifests/dev.jsonl
+  dataset_dir: dataset/dev
+  modality: video
+  duration_buckets: []
+  limit: null
+  batch_size: all
+  sort: null
+gpus:
+  ids:
+  - 0
+video:
+  fps: 2
+  min_pixels: 6272
+  max_pixels: 50176
+audio:
+  enabled: true
+  max_length: 2048000
+warmup: 1
+repeats: 2
+stage_repeats: 1
+profile:
+  iterations: 2
+quality:
+  enabled: true
+  ks:
+  - 1
+  - 5
+  - 10

@@ -1,0 +1,5 @@
+2026-11-27 19:40:06,789 INFO run_id=20261127-141006-fast-single_gpu_baseline-c5a2254 config=configs/bench/fast_gpupre_fused_packed_full.yaml
+2026-11-27 19:40:15,765 INFO packed_linear: 100 projection groups packed
+2026-11-27 19:40:15,767 INFO fast: attn=flash_attention_2 lean=True vit_grouped=True overlap={'workers': 4, 'backend': 'process', 'depth': 16, 'torch_threads': 4, 'torchcodec_threads': 4}
+2026-11-27 19:40:15,767 INFO model load: 8.81s
+2026-11-27 21:19:54,068 INFO wrote results/20261127-141006-fast-single_gpu_baseline-c5a2254

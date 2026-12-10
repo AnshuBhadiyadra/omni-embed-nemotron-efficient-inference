@@ -1,0 +1,940 @@
+{
+ "label": "DIAGNOSTIC",
+ "torch": "2.14.1+cu126",
+ "device": "NVIDIA L40S",
+ "capability": [
+  8,
+  9
+ ],
+ "arch_list": [
+  "sm_50",
+  "sm_60",
+  "sm_70",
+  "sm_75",
+  "sm_80",
+  "sm_86",
+  "sm_90"
+ ],
+ "vit_m": 33000,
+ "llm_m": 8268,
+ "rows": [
+  {
+   "name": "vit.q",
+   "m": 33000,
+   "n": 1280,
+   "k": 1280,
+   "group": "separate",
+   "mode": "bf16",
+   "ms": 0.6097919940948486,
+   "tflops": 177.32997652832498,
+   "error": null
+  },
+  {
+   "name": "vit.q",
+   "m": 33000,
+   "n": 1280,
+   "k": 1280,
+   "group": "separate",
+   "mode": "fp8_rowwise",
+   "ms": 1.2763360142707825,
+   "tflops": 84.72251726108438,
+   "error": null
+  },
+  {
+   "name": "vit.q",
+   "m": 33000,
+   "n": 1280,
+   "k": 1280,
+   "group": "separate",
+   "mode": "fp8_rowwise_with_quant",
+   "ms": 2.2340320348739624,
+   "tflops": 48.40324503498027,
+   "error": null
+  },
+  {
+   "name": "vit.k",
+   "m": 33000,
+   "n": 1280,
+   "k": 1280,
+   "group": "separate",
+   "mode": "bf16",
+   "ms": 0.6157279908657074,
+   "tflops": 175.6204064199909,
+   "error": null
+  },
+  {
+   "name": "vit.k",
+   "m": 33000,
+   "n": 1280,
+   "k": 1280,
+   "group": "separate",
+   "mode": "fp8_rowwise",
+   "ms": 1.3500640392303467,
+   "tflops": 80.09575609587081,
+   "error": null
+  },
+  {
+   "name": "vit.k",
+   "m": 33000,
+   "n": 1280,
+   "k": 1280,
+   "group": "separate",
+   "mode": "fp8_rowwise_with_quant",
+   "ms": 2.2411199808120728,
+   "tflops": 48.25016104707494,
+   "error": null
+  },
+  {
+   "name": "vit.v",
+   "m": 33000,
+   "n": 1280,
+   "k": 1280,
+   "group": "separate",
+   "mode": "bf16",
+   "ms": 0.62049600481987,
+   "tflops": 174.27090450226416,
+   "error": null
+  },
+  {
+   "name": "vit.v",
+   "m": 33000,
+   "n": 1280,
+   "k": 1280,
+   "group": "separate",
+   "mode": "fp8_rowwise",
+   "ms": 1.3592960238456726,
+   "tflops": 79.55176657846019,
+   "error": null
+  },
+  {
+   "name": "vit.v",
+   "m": 33000,
+   "n": 1280,
+   "k": 1280,
+   "group": "separate",
+   "mode": "fp8_rowwise_with_quant",
+   "ms": 2.230304002761841,
+   "tflops": 48.4841527729379,
+   "error": null
+  },
+  {
+   "name": "vit.qkv_packed",
+   "m": 33000,
+   "n": 3840,
+   "k": 1280,
+   "group": "packed",
+   "mode": "bf16",
+   "ms": 2.121775984764099,
+   "tflops": 152.89229510063828,
+   "error": null
+  },
+  {
+   "name": "vit.qkv_packed",
+   "m": 33000,
+   "n": 3840,
+   "k": 1280,
+   "group": "packed",
+   "mode": "fp8_rowwise",
+   "ms": 3.874351978302002,
+   "tflops": 83.73095728441662,
+   "error": null
+  },
+  {
+   "name": "vit.qkv_packed",
+   "m": 33000,
+   "n": 3840,
+   "k": 1280,
+   "group": "packed",
+   "mode": "fp8_rowwise_with_quant",
+   "ms": 4.734799861907959,
+   "tflops": 68.51465942834527,
+   "error": null
+  },
+  {
+   "name": "vit.o",
+   "m": 33000,
+   "n": 1280,
+   "k": 1280,
+   "group": "single",
+   "mode": "bf16",
+   "ms": 0.6217119991779327,
+   "tflops": 173.930051443405,
+   "error": null
+  },
+  {
+   "name": "vit.o",
+   "m": 33000,
+   "n": 1280,
+   "k": 1280,
+   "group": "single",
+   "mode": "fp8_rowwise",
+   "ms": 1.358016014099121,
+   "tflops": 79.62674878450093,
+   "error": null
+  },
+  {
+   "name": "vit.o",
+   "m": 33000,
+   "n": 1280,
+   "k": 1280,
+   "group": "single",
+   "mode": "fp8_rowwise_with_quant",
+   "ms": 2.2394078969955444,
+   "tflops": 48.287049512094825,
+   "error": null
+  },
+  {
+   "name": "vit.gate",
+   "m": 33000,
+   "n": 3420,
+   "k": 1280,
+   "group": "separate",
+   "mode": "bf16",
+   "ms": 1.8327999711036682,
+   "tflops": 157.63946123701558,
+   "error": null
+  },
+  {
+   "name": "vit.gate",
+   "m": 33000,
+   "n": 3420,
+   "k": 1280,
+   "group": "separate",
+   "mode": "fp8_rowwise",
+   "ms": null,
+   "tflops": null,
+   "error": "RuntimeError: mat2 shape (1280x3420) must be divisible by 16"
+  },
+  {
+   "name": "vit.gate",
+   "m": 33000,
+   "n": 3420,
+   "k": 1280,
+   "group": "separate",
+   "mode": "fp8_rowwise_with_quant",
+   "ms": null,
+   "tflops": null,
+   "error": "RuntimeError: mat2 shape (1280x3420) must be divisible by 16"
+  },
+  {
+   "name": "vit.gate",
+   "m": 33000,
+   "n": 3420,
+   "k": 1280,
+   "group": "separate",
+   "mode": "fp8_tensorwise",
+   "ms": null,
+   "tflops": null,
+   "error": "RuntimeError: mat2 shape (1280x3420) must be divisible by 16"
+  },
+  {
+   "name": "vit.gate",
+   "m": 33000,
+   "n": 3420,
+   "k": 1280,
+   "group": "separate",
+   "mode": "fp8_tensorwise_with_quant",
+   "ms": null,
+   "tflops": null,
+   "error": "RuntimeError: mat2 shape (1280x3420) must be divisible by 16"
+  },
+  {
+   "name": "vit.up",
+   "m": 33000,
+   "n": 3420,
+   "k": 1280,
+   "group": "separate",
+   "mode": "bf16",
+   "ms": 2.1042559146881104,
+   "tflops": 137.30345153518246,
+   "error": null
+  },
+  {
+   "name": "vit.up",
+   "m": 33000,
+   "n": 3420,
+   "k": 1280,
+   "group": "separate",
+   "mode": "fp8_rowwise",
+   "ms": null,
+   "tflops": null,
+   "error": "RuntimeError: mat2 shape (1280x3420) must be divisible by 16"
+  },
+  {
+   "name": "vit.up",
+   "m": 33000,
+   "n": 3420,
+   "k": 1280,
+   "group": "separate",
+   "mode": "fp8_rowwise_with_quant",
+   "ms": null,
+   "tflops": null,
+   "error": "RuntimeError: mat2 shape (1280x3420) must be divisible by 16"
+  },
+  {
+   "name": "vit.up",
+   "m": 33000,
+   "n": 3420,
+   "k": 1280,
+   "group": "separate",
+   "mode": "fp8_tensorwise",
+   "ms": null,
+   "tflops": null,
+   "error": "RuntimeError: mat2 shape (1280x3420) must be divisible by 16"
+  },
+  {
+   "name": "vit.up",
+   "m": 33000,
+   "n": 3420,
+   "k": 1280,
+   "group": "separate",
+   "mode": "fp8_tensorwise_with_quant",
+   "ms": null,
+   "tflops": null,
+   "error": "RuntimeError: mat2 shape (1280x3420) must be divisible by 16"
+  },
+  {
+   "name": "vit.gate_up_packed",
+   "m": 33000,
+   "n": 6840,
+   "k": 1280,
+   "group": "packed",
+   "mode": "bf16",
+   "ms": 3.8856000900268555,
+   "tflops": 148.7140175550094,
+   "error": null
+  },
+  {
+   "name": "vit.gate_up_packed",
+   "m": 33000,
+   "n": 6840,
+   "k": 1280,
+   "group": "packed",
+   "mode": "fp8_rowwise",
+   "ms": null,
+   "tflops": null,
+   "error": "RuntimeError: mat2 shape (1280x6840) must be divisible by 16"
+  },
+  {
+   "name": "vit.gate_up_packed",
+   "m": 33000,
+   "n": 6840,
+   "k": 1280,
+   "group": "packed",
+   "mode": "fp8_rowwise_with_quant",
+   "ms": null,
+   "tflops": null,
+   "error": "RuntimeError: mat2 shape (1280x6840) must be divisible by 16"
+  },
+  {
+   "name": "vit.gate_up_packed",
+   "m": 33000,
+   "n": 6840,
+   "k": 1280,
+   "group": "packed",
+   "mode": "fp8_tensorwise",
+   "ms": null,
+   "tflops": null,
+   "error": "RuntimeError: mat2 shape (1280x6840) must be divisible by 16"
+  },
+  {
+   "name": "vit.gate_up_packed",
+   "m": 33000,
+   "n": 6840,
+   "k": 1280,
+   "group": "packed",
+   "mode": "fp8_tensorwise_with_quant",
+   "ms": null,
+   "tflops": null,
+   "error": "RuntimeError: mat2 shape (1280x6840) must be divisible by 16"
+  },
+  {
+   "name": "vit.down",
+   "m": 33000,
+   "n": 1280,
+   "k": 3420,
+   "group": "single",
+   "mode": "bf16",
+   "ms": 2.2248159646987915,
+   "tflops": 129.8631457991699,
+   "error": null
+  },
+  {
+   "name": "vit.down",
+   "m": 33000,
+   "n": 1280,
+   "k": 3420,
+   "group": "single",
+   "mode": "fp8_rowwise",
+   "ms": null,
+   "tflops": null,
+   "error": "RuntimeError: Expected trailing dimension of mat1 to be divisible by 16 but got mat1 shape: (33000x3420)."
+  },
+  {
+   "name": "vit.down",
+   "m": 33000,
+   "n": 1280,
+   "k": 3420,
+   "group": "single",
+   "mode": "fp8_rowwise_with_quant",
+   "ms": null,
+   "tflops": null,
+   "error": "RuntimeError: Expected trailing dimension of mat1 to be divisible by 16 but got mat1 shape: (33000x3420)."
+  },
+  {
+   "name": "vit.down",
+   "m": 33000,
+   "n": 1280,
+   "k": 3420,
+   "group": "single",
+   "mode": "fp8_tensorwise",
+   "ms": null,
+   "tflops": null,
+   "error": "RuntimeError: Expected trailing dimension of mat1 to be divisible by 16 but got mat1 shape: (33000x3420)."
+  },
+  {
+   "name": "vit.down",
+   "m": 33000,
+   "n": 1280,
+   "k": 3420,
+   "group": "single",
+   "mode": "fp8_tensorwise_with_quant",
+   "ms": null,
+   "tflops": null,
+   "error": "RuntimeError: Expected trailing dimension of mat1 to be divisible by 16 but got mat1 shape: (33000x3420)."
+  },
+  {
+   "name": "vit.gate_up_packed_pad16",
+   "m": 33000,
+   "n": 6848,
+   "k": 1280,
+   "group": "pad16",
+   "mode": "bf16",
+   "ms": 4.071088075637817,
+   "tflops": 142.10428004787474,
+   "error": null
+  },
+  {
+   "name": "vit.gate_up_packed_pad16",
+   "m": 33000,
+   "n": 6848,
+   "k": 1280,
+   "group": "pad16",
+   "mode": "fp8_rowwise",
+   "ms": 6.820255994796753,
+   "tflops": 84.82365477796705,
+   "error": null
+  },
+  {
+   "name": "vit.gate_up_packed_pad16",
+   "m": 33000,
+   "n": 6848,
+   "k": 1280,
+   "group": "pad16",
+   "mode": "fp8_rowwise_with_quant",
+   "ms": 7.754287958145142,
+   "tflops": 74.60633950178763,
+   "error": null
+  },
+  {
+   "name": "vit.down_pad16",
+   "m": 33000,
+   "n": 1280,
+   "k": 3424,
+   "group": "pad16",
+   "mode": "bf16",
+   "ms": 1.6348479986190796,
+   "tflops": 176.93358663577973,
+   "error": null
+  },
+  {
+   "name": "vit.down_pad16",
+   "m": 33000,
+   "n": 1280,
+   "k": 3424,
+   "group": "pad16",
+   "mode": "fp8_rowwise",
+   "ms": 3.305024027824402,
+   "tflops": 87.52115493405682,
+   "error": null
+  },
+  {
+   "name": "vit.down_pad16",
+   "m": 33000,
+   "n": 1280,
+   "k": 3424,
+   "group": "pad16",
+   "mode": "fp8_rowwise_with_quant",
+   "ms": 6.048127889633179,
+   "tflops": 47.82629026343947,
+   "error": null
+  },
+  {
+   "name": "llm.q",
+   "m": 8268,
+   "n": 2048,
+   "k": 2048,
+   "group": "separate",
+   "mode": "bf16",
+   "ms": 0.30527999997138977,
+   "tflops": 227.19146668795858,
+   "error": null
+  },
+  {
+   "name": "llm.q",
+   "m": 8268,
+   "n": 2048,
+   "k": 2048,
+   "group": "separate",
+   "mode": "fp8_rowwise",
+   "ms": 0.8345919847488403,
+   "tflops": 83.10289603952054,
+   "error": null
+  },
+  {
+   "name": "llm.q",
+   "m": 8268,
+   "n": 2048,
+   "k": 2048,
+   "group": "separate",
+   "mode": "fp8_rowwise_with_quant",
+   "ms": 0.9992159903049469,
+   "tflops": 69.41143017820721,
+   "error": null
+  },
+  {
+   "name": "llm.k",
+   "m": 8268,
+   "n": 256,
+   "k": 2048,
+   "group": "separate",
+   "mode": "bf16",
+   "ms": 0.045584000647068024,
+   "tflops": 190.19011593835683,
+   "error": null
+  },
+  {
+   "name": "llm.k",
+   "m": 8268,
+   "n": 256,
+   "k": 2048,
+   "group": "separate",
+   "mode": "fp8_rowwise",
+   "ms": 0.12268800288438797,
+   "tflops": 70.66401085825491,
+   "error": null
+  },
+  {
+   "name": "llm.k",
+   "m": 8268,
+   "n": 256,
+   "k": 2048,
+   "group": "separate",
+   "mode": "fp8_rowwise_with_quant",
+   "ms": 0.32252800464630127,
+   "tflops": 26.88022820687308,
+   "error": null
+  },
+  {
+   "name": "llm.v",
+   "m": 8268,
+   "n": 256,
+   "k": 2048,
+   "group": "separate",
+   "mode": "bf16",
+   "ms": 0.04678399860858917,
+   "tflops": 185.3117866331401,
+   "error": null
+  },
+  {
+   "name": "llm.v",
+   "m": 8268,
+   "n": 256,
+   "k": 2048,
+   "group": "separate",
+   "mode": "fp8_rowwise",
+   "ms": 0.1215520016849041,
+   "tflops": 71.32442286285035,
+   "error": null
+  },
+  {
+   "name": "llm.v",
+   "m": 8268,
+   "n": 256,
+   "k": 2048,
+   "group": "separate",
+   "mode": "fp8_rowwise_with_quant",
+   "ms": 0.31913599371910095,
+   "tflops": 27.165930946763982,
+   "error": null
+  },
+  {
+   "name": "llm.qkv_packed",
+   "m": 8268,
+   "n": 2560,
+   "k": 2048,
+   "group": "packed",
+   "mode": "bf16",
+   "ms": 0.38680000603199005,
+   "tflops": 224.13718285420566,
+   "error": null
+  },
+  {
+   "name": "llm.qkv_packed",
+   "m": 8268,
+   "n": 2560,
+   "k": 2048,
+   "group": "packed",
+   "mode": "fp8_rowwise",
+   "ms": 1.0503680109977722,
+   "tflops": 82.53894137317161,
+   "error": null
+  },
+  {
+   "name": "llm.qkv_packed",
+   "m": 8268,
+   "n": 2560,
+   "k": 2048,
+   "group": "packed",
+   "mode": "fp8_rowwise_with_quant",
+   "ms": 1.1946079730987549,
+   "tflops": 72.57298262886536,
+   "error": null
+  },
+  {
+   "name": "llm.o",
+   "m": 8268,
+   "n": 2048,
+   "k": 2048,
+   "group": "single",
+   "mode": "bf16",
+   "ms": 0.3030720055103302,
+   "tflops": 228.8466426558027,
+   "error": null
+  },
+  {
+   "name": "llm.o",
+   "m": 8268,
+   "n": 2048,
+   "k": 2048,
+   "group": "single",
+   "mode": "fp8_rowwise",
+   "ms": 0.8350079953670502,
+   "tflops": 83.06149321781315,
+   "error": null
+  },
+  {
+   "name": "llm.o",
+   "m": 8268,
+   "n": 2048,
+   "k": 2048,
+   "group": "single",
+   "mode": "fp8_rowwise_with_quant",
+   "ms": 1.0063679814338684,
+   "tflops": 68.91814149848096,
+   "error": null
+  },
+  {
+   "name": "llm.gate",
+   "m": 8268,
+   "n": 11008,
+   "k": 2048,
+   "group": "separate",
+   "mode": "bf16",
+   "ms": 1.922544002532959,
+   "tflops": 193.90658072472857,
+   "error": null
+  },
+  {
+   "name": "llm.gate",
+   "m": 8268,
+   "n": 11008,
+   "k": 2048,
+   "group": "separate",
+   "mode": "fp8_rowwise",
+   "ms": 4.216639995574951,
+   "tflops": 88.41018778345303,
+   "error": null
+  },
+  {
+   "name": "llm.gate",
+   "m": 8268,
+   "n": 11008,
+   "k": 2048,
+   "group": "separate",
+   "mode": "fp8_rowwise_with_quant",
+   "ms": 4.473151922225952,
+   "tflops": 83.34032474320442,
+   "error": null
+  },
+  {
+   "name": "llm.up",
+   "m": 8268,
+   "n": 11008,
+   "k": 2048,
+   "group": "separate",
+   "mode": "bf16",
+   "ms": 1.910256028175354,
+   "tflops": 195.1539104316225,
+   "error": null
+  },
+  {
+   "name": "llm.up",
+   "m": 8268,
+   "n": 11008,
+   "k": 2048,
+   "group": "separate",
+   "mode": "fp8_rowwise",
+   "ms": 4.217967987060547,
+   "tflops": 88.38235258485112,
+   "error": null
+  },
+  {
+   "name": "llm.up",
+   "m": 8268,
+   "n": 11008,
+   "k": 2048,
+   "group": "separate",
+   "mode": "fp8_rowwise_with_quant",
+   "ms": 4.478096008300781,
+   "tflops": 83.24831203551108,
+   "error": null
+  },
+  {
+   "name": "llm.gate_up_packed",
+   "m": 8268,
+   "n": 22016,
+   "k": 2048,
+   "group": "packed",
+   "mode": "bf16",
+   "ms": 3.9129440784454346,
+   "tflops": 190.54396196334426,
+   "error": null
+  },
+  {
+   "name": "llm.gate_up_packed",
+   "m": 8268,
+   "n": 22016,
+   "k": 2048,
+   "group": "packed",
+   "mode": "fp8_rowwise",
+   "ms": 8.447967529296875,
+   "tflops": 88.25647885865577,
+   "error": null
+  },
+  {
+   "name": "llm.gate_up_packed",
+   "m": 8268,
+   "n": 22016,
+   "k": 2048,
+   "group": "packed",
+   "mode": "fp8_rowwise_with_quant",
+   "ms": 8.745072364807129,
+   "tflops": 85.25805579934088,
+   "error": null
+  },
+  {
+   "name": "llm.down",
+   "m": 8268,
+   "n": 2048,
+   "k": 11008,
+   "group": "single",
+   "mode": "bf16",
+   "ms": 2.188048005104065,
+   "tflops": 170.37740166320972,
+   "error": null
+  },
+  {
+   "name": "llm.down",
+   "m": 8268,
+   "n": 2048,
+   "k": 11008,
+   "group": "single",
+   "mode": "fp8_rowwise",
+   "ms": 3.989199995994568,
+   "tflops": 93.45080071149877,
+   "error": null
+  },
+  {
+   "name": "llm.down",
+   "m": 8268,
+   "n": 2048,
+   "k": 11008,
+   "group": "single",
+   "mode": "fp8_rowwise_with_quant",
+   "ms": 6.181855916976929,
+   "tflops": 60.30453294781818,
+   "error": null
+  }
+ ],
+ "summary": {
+  "packed_gain": {
+   "llm.qkv": {
+    "bf16": 0.027280391743812027,
+    "fp8_rowwise": 0.026384069625475792,
+    "fp8_rowwise_with_quant": 0.2719711488060872
+   },
+   "llm.gate_up": {
+    "bf16": -0.020910051945055574,
+    "fp8_rowwise": -0.0015838965709942254,
+    "fp8_rowwise_with_quant": 0.02303316446151349
+   },
+   "vit.qkv": {
+    "bf16": -0.14938115190241308,
+    "fp8_rowwise": 0.027935923081952474,
+    "fp8_rowwise_with_quant": 0.29388846204021013
+   },
+   "vit.gate_up": {
+    "bf16": 0.013069612740479242
+   }
+  },
+  "fp8_speedup": {
+   "vit.q": {
+    "fp8_rowwise": 0.47776759981441497,
+    "fp8_rowwise_with_quant": 0.27295579677274023
+   },
+   "vit.k": {
+    "fp8_rowwise": 0.45607317354866045,
+    "fp8_rowwise_with_quant": 0.2747411991046537
+   },
+   "vit.v": {
+    "fp8_rowwise": 0.456483351628135,
+    "fp8_rowwise_with_quant": 0.27821140259421784
+   },
+   "vit.qkv_packed": {
+    "fp8_rowwise": 0.547646676566026,
+    "fp8_rowwise_with_quant": 0.4481236898383066
+   },
+   "vit.o": {
+    "fp8_rowwise": 0.45780903371037435,
+    "fp8_rowwise_with_quant": 0.2776233842936965
+   },
+   "vit.gate_up_packed_pad16": {
+    "fp8_rowwise": 0.5969113298303897,
+    "fp8_rowwise_with_quant": 0.5250112063947182
+   },
+   "vit.down_pad16": {
+    "fp8_rowwise": 0.49465540487923504,
+    "fp8_rowwise_with_quant": 0.27030645324502783
+   },
+   "llm.q": {
+    "fp8_rowwise": 0.36578352722050145,
+    "fp8_rowwise_with_quant": 0.30551953024513
+   },
+   "llm.k": {
+    "fp8_rowwise": 0.3715440758296717,
+    "fp8_rowwise_with_quant": 0.14133346559179408
+   },
+   "llm.v": {
+    "fp8_rowwise": 0.384888755101426,
+    "fp8_rowwise_with_quant": 0.1465958072086591
+   },
+   "llm.qkv_packed": {
+    "fp8_rowwise": 0.3682518907488039,
+    "fp8_rowwise_with_quant": 0.32378823408373014
+   },
+   "llm.o": {
+    "fp8_rowwise": 0.36295701022252697,
+    "fp8_rowwise_with_quant": 0.3011542607690227
+   },
+   "llm.gate": {
+    "fp8_rowwise": 0.45594217304548773,
+    "fp8_rowwise_with_quant": 0.42979626803648846
+   },
+   "llm.up": {
+    "fp8_rowwise": 0.4528853784655178,
+    "fp8_rowwise_with_quant": 0.4265777296052665
+   },
+   "llm.gate_up_packed": {
+    "fp8_rowwise": 0.46318171381171364,
+    "fp8_rowwise_with_quant": 0.44744559166740916
+   },
+   "llm.down": {
+    "fp8_rowwise": 0.548492932743662,
+    "fp8_rowwise_with_quant": 0.35394678143421876
+   }
+  },
+  "errors": [
+   [
+    "vit.gate",
+    "fp8_rowwise",
+    "RuntimeError: mat2 shape (1280x3420) must be divisible by 16"
+   ],
+   [
+    "vit.gate",
+    "fp8_rowwise_with_quant",
+    "RuntimeError: mat2 shape (1280x3420) must be divisible by 16"
+   ],
+   [
+    "vit.gate",
+    "fp8_tensorwise",
+    "RuntimeError: mat2 shape (1280x3420) must be divisible by 16"
+   ],
+   [
+    "vit.gate",
+    "fp8_tensorwise_with_quant",
+    "RuntimeError: mat2 shape (1280x3420) must be divisible by 16"
+   ],
+   [
+    "vit.up",
+    "fp8_rowwise",
+    "RuntimeError: mat2 shape (1280x3420) must be divisible by 16"
+   ],
+   [
+    "vit.up",
+    "fp8_rowwise_with_quant",
+    "RuntimeError: mat2 shape (1280x3420) must be divisible by 16"
+   ],
+   [
+    "vit.up",
+    "fp8_tensorwise",
+    "RuntimeError: mat2 shape (1280x3420) must be divisible by 16"
+   ],
+   [
+    "vit.up",
+    "fp8_tensorwise_with_quant",
+    "RuntimeError: mat2 shape (1280x3420) must be divisible by 16"
+   ],
+   [
+    "vit.gate_up_packed",
+    "fp8_rowwise",
+    "RuntimeError: mat2 shape (1280x6840) must be divisible by 16"
+   ],
+   [
+    "vit.gate_up_packed",
+    "fp8_rowwise_with_quant",
+    "RuntimeError: mat2 shape (1280x6840) must be divisible by 16"
+   ],
+   [
+    "vit.gate_up_packed",
+    "fp8_tensorwise",
+    "RuntimeError: mat2 shape (1280x6840) must be divisible by 16"
+   ],
+   [
+    "vit.gate_up_packed",
+    "fp8_tensorwise_with_quant",
+    "RuntimeError: mat2 shape (1280x6840) must be divisible by 16"
+   ],
+   [
+    "vit.down",
+    "fp8_rowwise",
+    "RuntimeError: Expected trailing dimension of mat1 to be divisible by 16 but got mat1 shape: (33000x3420)."
+   ],
+   [
+    "vit.down",
+    "fp8_rowwise_with_quant",
+    "RuntimeError: Expected trailing dimension of mat1 to be divisible by 16 but got mat1 shape: (33000x3420)."
+   ],
+   [
+    "vit.down",
+    "fp8_tensorwise",
+    "RuntimeError: Expected trailing dimension of mat1 to be divisible by 16 but got mat1 shape: (33000x3420)."
+   ],
+   [
+    "vit.down",
+    "fp8_tensorwise_with_quant",
+    "RuntimeError: Expected trailing dimension of mat1 to be divisible by 16 but got mat1 shape: (33000x3420)."
+   ]
+  ]
+ }
+}

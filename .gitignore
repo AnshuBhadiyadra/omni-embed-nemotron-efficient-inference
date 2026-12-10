@@ -1,0 +1,37 @@
+.DS_Store
+__pycache__/
+*.pyc
+.venv*/
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+*.o
+*.out
+
+# Large / never commit
+omni-embed-nemotron-3b/
+dataset/
+
+# Profiler reports
+*.nsys-rep
+*.ncu-rep
+*.qdrep
+*.sqlite
+results/_profiles/
+
+# Caches and embeddings
+results/_cache/
+*.npy
+*.npz
+*.safetensors
+*.pt
+*.pth
+.cache/
+
+# Results: keep small files only
+results/*/*.nsys-rep
+results/*/*.ncu-rep
+results/*/embeddings*
+logs/

@@ -1,0 +1,51 @@
+# fast_gpupre_fused_packed_dev on the FULL manifest: the exact final recipe (packed projections, no Sage, no FP8),
+# H2 of scripts/slurm/final_all.sbatch. warm-up 1, repeats 3, stage_repeats 0 here, but the job passes its own
+# --set warmup/repeats/stage_repeats (and the 4x4 decode grid) anyway.
+suite: single_gpu_baseline
+pipeline: fast
+pipeline_args:
+  attn_implementation: flash_attention_2
+  fast:
+    lean: true
+    vit_grouped_attention: true
+    gpu_preprocess: true
+    fused_ops: true
+    packed_linear: true
+    overlap:
+      workers: 3
+      backend: process
+      depth: 4
+      torch_threads: 4
+      torchcodec_threads: 4
+seed: 0
+
+workload:
+  manifest: data_manifests/full.jsonl
+  dataset_dir: dataset/full
+  modality: video             # text | audio | video | audio_video_separate
+  duration_buckets: []
+  limit: null
+  batch_size: all
+  sort: null
+
+gpus:
+  ids: [0]
+
+video:                        # identical to baseline_dev.yaml so the gate compares to its reference
+  fps: 2
+  min_pixels: 6272
+  max_pixels: 50176
+audio:
+  enabled: true
+  max_length: 2048000
+
+warmup: 1
+repeats: 3
+stage_repeats: 0
+
+profile:
+  iterations: 2
+
+quality:
+  enabled: true
+  ks: [1, 5, 10]

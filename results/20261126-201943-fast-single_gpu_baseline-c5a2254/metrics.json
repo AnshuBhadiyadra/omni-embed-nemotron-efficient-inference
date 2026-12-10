@@ -1,0 +1,127 @@
+{
+  "energy": {
+    "clocks_end": {
+      "0": {
+        "mem_clock_mhz": 9001,
+        "power_draw_w": 298.966,
+        "power_limit_w": 350.0,
+        "sm_clock_mhz": 1695
+      }
+    },
+    "clocks_start": {
+      "0": {
+        "mem_clock_mhz": 9001,
+        "power_draw_w": 119.64,
+        "power_limit_w": 350.0,
+        "sm_clock_mhz": 2520
+      }
+    },
+    "elapsed_s": 30.18642695993185,
+    "joules_per_video": 1003.93825,
+    "method": "nvml_total_energy",
+    "per_gpu_j": {
+      "0": 4015.753
+    },
+    "total_j": 4015.753
+  },
+  "flags": {
+    "gpu_shared_with_other_processes": false,
+    "plumbing_only": true,
+    "profile_mode": false
+  },
+  "memory": {
+    "peak_allocated_bytes": {
+      "0": 13733621248
+    }
+  },
+  "pipeline": "fast",
+  "pipeline_stats": {
+    "prune": {
+      "capped": [],
+      "fps_in": 2.0,
+      "length_alpha": 0.0,
+      "match_fps": 1.0,
+      "mismatch": [],
+      "mv_cache": "results/_cache/mv_smoke4-75453",
+      "placement": "pre",
+      "seed": 0,
+      "signal": "mv"
+    }
+  },
+  "quality": {
+    "enabled": false
+  },
+  "run_id": "20261126-201943-fast-single_gpu_baseline-c5a2254",
+  "schema_version": 1,
+  "suite": "single_gpu_baseline",
+  "throughput": {
+    "tokens_per_sec": 1144.975260039225,
+    "tokens_per_sec_by_modality": {
+      "audio": 0.0,
+      "text": 2.385365125081719,
+      "video": 1142.5898949141433
+    },
+    "videos_per_sec": 0.13252028472676217
+  },
+  "timing": {
+    "cold_start": {
+      "first_batch_pass_s": null,
+      "model_load_s": 10.016966354101896
+    },
+    "e2e_s": {
+      "max": 30.184058299055323,
+      "mean": 30.184058299055323,
+      "median": 30.184058299055323,
+      "min": 30.184058299055323,
+      "n": 1,
+      "p25": 30.184058299055323,
+      "p75": 30.184058299055323,
+      "stdev": 0.0
+    },
+    "per_iteration_s": [
+      30.184058299055323
+    ],
+    "repeats": 1,
+    "stage_repeats": 0,
+    "warmup": 0
+  },
+  "tokens": {
+    "per_video": [
+      {
+        "audio": 0,
+        "text": 18,
+        "video": 18060,
+        "video_id": "--F9UWsnPxE"
+      },
+      {
+        "audio": 0,
+        "text": 18,
+        "video": 5400,
+        "video_id": "-1GomXMMaHI"
+      },
+      {
+        "audio": 0,
+        "text": 18,
+        "video": 4980,
+        "video_id": "-1u_S1ANsrA"
+      },
+      {
+        "audio": 0,
+        "text": 18,
+        "video": 6048,
+        "video_id": "-4BLV6hxfbI"
+      }
+    ],
+    "total_by_modality": {
+      "audio": 0,
+      "text": 72,
+      "video": 34488
+    }
+  },
+  "workload": {
+    "batch_size": 4,
+    "manifest_hash": "6da4319935eb4be8c08fd17a92014804f4ef3de2fdfcc398db7e58d281ff73b3",
+    "modality": "video",
+    "n_videos": 4
+  }
+}

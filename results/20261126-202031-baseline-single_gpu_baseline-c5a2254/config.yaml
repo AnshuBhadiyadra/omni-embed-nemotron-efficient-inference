@@ -1,0 +1,34 @@
+suite: single_gpu_baseline
+pipeline: baseline
+pipeline_args:
+  attn_implementation: flash_attention_2
+seed: 0
+workload:
+  manifest: data_manifests/dev.jsonl
+  dataset_dir: dataset/dev
+  modality: audio_video_separate
+  duration_buckets: []
+  limit: 4
+  batch_size: 1
+  sort: null
+gpus:
+  ids:
+  - 0
+video:
+  fps: 2
+  min_pixels: 6272
+  max_pixels: 50176
+audio:
+  enabled: true
+  max_length: 2048000
+warmup: 0
+repeats: 1
+stage_repeats: 0
+profile:
+  iterations: 2
+quality:
+  enabled: false
+  ks:
+  - 1
+  - 5
+  - 10
